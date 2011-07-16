@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project name="Wing Geometry" default="install" basedir=".">
+<project name="WingGeometry" default="install" basedir=".">
 	<property name="src" location="src"/> <!-- java source folder -->
 	<property name="bin" location="bin"/> <!-- intermediate build products -->
 	<property name="jars" location="jars"/> <!-- jar files -->
@@ -13,10 +13,9 @@
 	<property name="application.macos.stub" location="${application.macos}/${ant.project.name}"/>
 	<property name="application.resources" location="${dist}/${ant.project.name}.app/Contents/Resources"/>
 	<property name="application.resources.java" location="${dist}/${ant.project.name}.app/Contents/Resources/Java"/>
+	<property name="launch4j.dir" location="../MyJavaLib/launch4j" />
 
-	<!-- lib directory should contain any pre-built jar files needed to build the project
-		 AppleJavaExtensions.jar is included to allow the built jars to run cross-platform if you depend on Apple eAWT or eIO classes.
-		 See http://developer.apple.com/samplecode/AppleJavaExtensions/index.html for more information -->
+	<!-- lib directory should contain any pre-built jar files needed to build the project -->
 	<fileset id="lib.jars" dir="${lib}">
 		<include name="**/*.jar"/>
 	</fileset>
@@ -82,6 +81,12 @@
 		</copy>
 		<!-- copy the icon -->
 		<copy file="${resources_macosx}/${ant.project.name}.icns" toDir="${application.resources}"/>
+		<!-- Copy jars -->
+		<copy toDir="${dist}">
+			<fileset dir="${jars}">
+				<include name="*.jar"/>
+			</fileset>			
+		</copy>
 		<!-- copy the help files -->
 		<copy toDir="${application.resources}/help">
 			<fileset dir="${resources_macosx}/help">
@@ -95,8 +100,17 @@
 		</copy>
 	</target>
 
+	<target name="exe" depends="jar" description="Make a double-clickable Windows application">
+		<taskdef name="launch4j" classname="net.sf.launch4j.ant.Launch4jTask" classpath="${launch4j.dir}/launch4j.jar
+		    :${launch4j.dir}/lib/xstream.jar" />
+		<launch4j configFile="./l4j/WingGeometryApp.xml"
+			jar="${jars}/${ant.project.name}.jar"
+			outfile="${dist}/${ant.project.name}.exe"
+		/>
+	</target>
+	
 	<!-- Install target, for building the actual product -->
-	<target name="install" description="Create application" depends="package">
+	<target name="install" description="Create application" depends="package,exe">
 	</target>
 
     <target name="run" depends="install" description="Run the double-clickable application">
@@ -106,9 +120,12 @@
         </exec>
     </target>
     
-    <target name="clean" description="Remove build and dist directories">
+    <target name="clean" description="Remove build directories">
 		<delete dir="${bin}"/>
 		<delete dir="${jars}"/>
-		<delete dir="${dist}"/>
+		<delete dir="${dist}/${ant.project.name}.app"/>
+		<delete includeemptydirs="true">
+			<fileset dir="${dist}" includes="*.jar" />
+		</delete>
 	</target>
 </project>

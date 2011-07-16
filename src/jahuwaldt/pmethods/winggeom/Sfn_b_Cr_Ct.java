@@ -1,0 +1,75 @@
+/*
+*   Sfn_b_Cr_Ct - Method for calculating S as a function of b, Cr, and Ct.
+*
+*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   All rights reserved.
+*   
+*   This library is free software; you can redistribute it and/or
+*   modify it under the terms of the GNU Lesser General Public
+*   License as published by the Free Software Foundation; either
+*   version 2.1 of the License, or (at your option) any later version.
+*   
+*   This library is distributed in the hope that it will be useful,
+*   but WITHOUT ANY WARRANTY; without even the implied warranty of
+*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+*   Library General Public License for more details.
+*
+*  You should have received a copy of the GNU Lesser General Public License
+*  along with this program; if not, write to the Free Software
+*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+*  Or visit:  http://www.gnu.org/licenses/lgpl.html
+**/
+package jahuwaldt.pmethods.winggeom;
+
+
+import jahuwaldt.tools.ParamTools.*;
+
+
+/**
+*  <p>  Calculates planform wing area based on planform span,
+*       wing root chord length and wing tip chord length.
+*  </p>
+*
+*  <p>  Modified by:  Joseph A. Huwaldt   </p>
+*
+*  @author   Joseph A. Huwaldt   Date:  February 6, 1999
+*  @version  April 24, 2009
+**/
+public class Sfn_b_Cr_Ct extends ParamMethod {
+
+	/**
+	*  Constructor for this method.
+	*
+	*  @param  b   Label for the "span" parameter.
+	*  @param  Cr  Label for the "root chord" parameter.
+	*  @param  Ct  Label for the "tip chord" parameter.
+	**/
+	public Sfn_b_Cr_Ct( String b, String Cr, String Ct ) {
+		_inputLabels = new String [ 3 ];
+		_inputLabels[0] = b;
+		_inputLabels[1] = Cr;
+		_inputLabels[2] = Ct;
+	}
+
+	/**
+	*  Calculates planform wing area based on planform wing
+	*  span, wing root chord length and wing tip chord length.
+	*  Method:  S = b/2*(Cr + Ct)
+	*
+	*  @param  inputs  Array of input parameters.
+	*                  [0=planform span (b), 1=wing root chord length (Cr),
+	*                   2=wing tip chord length (Ct)].
+	*  @return		Planform wing area (S) in base units of area.
+	**/
+	public double calc( double[] inputs ) {
+		double b = inputs[0];
+		double Cr = inputs[1];
+		double Ct = inputs[2];
+		double S = b * 0.5 * (Cr + Ct);
+		return S;
+	}
+
+
+}
+
+

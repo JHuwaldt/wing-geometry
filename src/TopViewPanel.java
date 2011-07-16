@@ -29,7 +29,9 @@ import javax.swing.JPanel;
 import java.util.Observable;
 import java.util.Observer;
 
-import jahuwaldt.tools.ParamTools.*;
+import javax.measure.unit.SI;
+
+import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.tools.math.MathTools;
 
 
@@ -375,45 +377,45 @@ public class TopViewPanel extends JPanel implements Observer {
 
 
 	/**
-	*  Method that returns the root chord length if defined,
+	*  Method that returns the root chord length (in meters) if defined,
 	*  else it returns a default value.
 	**/
 	private float getCrLength() {
 		if (crParam.isDefined())
-			return (float)crParam.getValueRU();
+			return (float)crParam.get().doubleValue(SI.METER);
 		else
 			return kDefaultCr;
 	}
 	
 	/**
-	*  Method that returns the tip chord length if defined,
+	*  Method that returns the tip chord length (in meters) if defined,
 	*  else it returns a default value.
 	**/
 	private float getCtLength() {
 		if (ctParam.isDefined())
-			return (float)ctParam.getValueRU();
+			return (float)ctParam.get().doubleValue(SI.METER);
 		else
 			return kDefaultCt;
 	}
 	
 	/**
-	*  Method that returns the span length if defined,
+	*  Method that returns the span length (in meters) if defined,
 	*  else it returns a default value.
 	**/
 	private float getSpanLength() {
 		if (bParam.isDefined())
-			return (float)bParam.getValueRU();
+			return (float)bParam.get().doubleValue(SI.METER);
 		else
 			return kDefaultSpan;
 	}
 	
 	/**
-	*  Method that returns the leading edge sweep if defined,
+	*  Method that returns the leading edge sweep (in radians) if defined,
 	*  else it returns a default value.
 	**/
 	private float getSweepLE() {
 		if (SweepLEParam.isDefined())
-			return (float)SweepLEParam.getValueRU();
+			return (float)SweepLEParam.get().doubleValue(SI.RADIAN);
 		else
 			return kDefaultSweepLE;
 	}

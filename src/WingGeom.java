@@ -1,6 +1,6 @@
 /*
 *  WingGeom  -- A Java Application that calculates wing geometry parameters.
-*  Copyright (C) 1998-2009, Joseph A. Huwaldt
+*  Copyright (C) 1998-2011, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -29,6 +29,7 @@ import java.io.File;
 import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.io.IOException;
+import java.io.FileNotFoundException;
 import java.net.URL;
 import java.net.MalformedURLException;
 import java.util.ResourceBundle;
@@ -43,7 +44,7 @@ import javax.measure.unit.SI;
 import javax.measure.unit.NonSI;
 import javax.measure.quantity.*;
 
-import com.Ostermiller.util.Browser;
+import com.centerkey.utils.BareBonesBrowserLaunch;
 
 import net.roydesign.mac.MRJAdapter;
 import net.roydesign.app.QuitJMenuItem;
@@ -55,8 +56,8 @@ import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MacOSUtilities;
 import jahuwaldt.swing.SplashScreen;
 import jahuwaldt.util.BrowserHelp;
-import jahuwaldt.tools.ParamTools.*;
-import jahuwaldt.pmethods.winggeom.*;
+import jahuwaldt.js.ParamTools.*;
+import jahuwaldt.js.pmethods.winggeom.*;
 
 
 /**
@@ -66,7 +67,7 @@ import jahuwaldt.pmethods.winggeom.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date: January 10, 1998
-*  @version  April 24, 2009
+*  @version  July 7, 2011
 **/
 public class WingGeom extends MDIApplication {
 	private static final short	WIN_WIDTH = 640;					//	Application frame width & height.
@@ -313,14 +314,8 @@ public class WingGeom extends MDIApplication {
 				f.setHyperlinkListener(new HyperlinkListener() {
 					public void hyperlinkUpdate(HyperlinkEvent e) {
 						if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
-							try {
-								//  Display the selected URL in the default browser for this platform.
-								Browser.displayURL(e.getURL().toString());
-							} catch (Exception ex) {
-								ex.printStackTrace();
-								AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
-													_resBundle.getString("unexpectedMsg"), ex);
-							}
+							//  Display the selected URL in the default browser for this platform.
+							BareBonesBrowserLaunch.openURL(e.getURL().toString());
 						}
 					}
 				});
@@ -375,7 +370,13 @@ public class WingGeom extends MDIApplication {
 		//  The object that generates the geometry view for this window.
 		private TopViewPanel _geomView;
 		
+		//	The URL representing the application bundle directory on the user's file system.
+		private URL _docBase = AppUtilities.getDocumentBase();
 	
+		//	The application name.
+		private String _appName = _resBundle.getString("appName");
+		
+		
 		/**
 		*  Construct a new AtmosphereWindow instance.
 		*
@@ -552,7 +553,6 @@ public class WingGeom extends MDIApplication {
 		*  Initialize all the parameter objects used by this program.
 		**/
 		private void initParams() throws Exception {
-			URL docBase = AppUtilities.getDocumentBase();
 			Unit[] areaUnits = {	NonSI.SQUARE_FOOT,
 									NonSI.SQUARE_INCH,
 									SI.SQUARE_METRE,
@@ -563,184 +563,184 @@ public class WingGeom extends MDIApplication {
 									SI.CENTIMETER };
 			Unit[] angularUnits = {	NonSI.DEGREE_ANGLE, SI.RADIAN};
 			
-			String aName = _resBundle.getString("appName");
-			
 		//	Get reference to the Help button image.
 			URL helpIconURL = getResource("helpIconImg");
 			
+		//	Create an object to contain the inputs we are using.
+			AutoParamInputs inputs = new AutoParamInputs();
+			inputs.theDatabase = _pdb;
+			
 			
 		//	bw parameter
-			ParamMethod	method = new bfn_S_AR("Sw", "ARw");
-			URL imgURL = getResource("bwLabelImg");
-			AutoParam aParam = new AutoParam("bw", imgURL, NonSI.FOOT, method, _pdb );
-			//	Add a verifier method for this parameter.
-			aParam.setParamVerifier( new bVerifier() );
+			//	Fill in the inputs data structure.
+			inputs.label = "bw";
+			inputs.desc = "Wing span from tip-to-tip.";
+			inputs.symbolURL = getResource("bwLabelImg");
+			inputs.theUnits = NonSI.FOOT;
+			inputs.availUnits = lengthUnits;
+			inputs.verifierMethod = new bVerifier();
+			//	Create the parameter object (automatically stored in _pdb through inputs.theDatabase).
+			AutoParam aParam = new AutoParam( inputs );
 			//	Add help information for this parameter.
-			File resource = MacOSUtilities.getResource("bw.html", "help", aName);
-			BrowserHelp help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			//	Add additional calculation methods.
-			method = new bfn_S_Cr_Ct("Sw", "Crw", "Ctw");
-			aParam.addMethod( method );
-			//	Add additional calculation methods.
-			method = new bfn_AR_Cr_Ct("ARw", "Crw", "Ctw");
-			aParam.addMethod( method );
-			//	Add additional calculation methods.
-			method = new bfn_yMAC_etaMAC("yMACw", "EtaMACw");
-			aParam.addMethod( method );
-			//	Add list of available units to the parameter.
-			aParam.setAvailUnits(lengthUnits);
+			aParam.setHelp(helpIconURL, getHelp("bw.html"));
+			//	Add calculation methods.
+			aParam.addMethod( new bfn_S_AR("Sw", "ARw") );
+			aParam.addMethod( new bfn_S_Cr_Ct("Sw", "Crw", "Ctw") );
+			aParam.addMethod( new bfn_AR_Cr_Ct("ARw", "Crw", "Ctw") );
+			aParam.addMethod( new bfn_yMAC_etaMAC("yMACw", "EtaMACw") );
 			
 		//	ARw parameter
-			method = new ARfn_b_S("bw", "Sw");
-			imgURL = getResource("ARLabelImg");
-			aParam = new AutoParam("ARw", imgURL, method, _pdb );
-			resource = MacOSUtilities.getResource("ARw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			aParam.setParamVerifier( new ARVerifier() );
-			method = new ARfn_b_Cr_Ct("bw", "Crw", "Ctw");
-			aParam.addMethod( method );
-			method = new ARfn_sweepLE_sweep4_taper("SweepLEw", "Sweep1/4cw", "taperw");
-			aParam.addMethod( method );
+			inputs.label = "ARw";
+			inputs.desc = "Trapezoidal wing aspect ratio.";
+			inputs.symbolURL = getResource("ARLabelImg");
+			inputs.theUnits = Dimensionless.UNIT;
+			inputs.availUnits = null;
+			inputs.verifierMethod = new ARVerifier();
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("ARw.html"));
+			aParam.addMethod( new ARfn_b_S("bw", "Sw") );
+			aParam.addMethod( new ARfn_b_Cr_Ct("bw", "Crw", "Ctw") );
+			aParam.addMethod( new ARfn_sweepLE_sweep4_taper("SweepLEw", "Sweep1/4cw", "taperw") );
 			
 		//	Sw parameter
-			method = new Sfn_b_AR("bw", "ARw");
-			imgURL = getResource("SwLabelImg");
-			aParam = new AutoParam("Sw", imgURL, NonSI.SQUARE_FOOT, method, _pdb );
-			resource = MacOSUtilities.getResource("Sw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			aParam.setParamVerifier( new SVerifier() );
-			method = new Sfn_b_Cr_Ct("bw", "Crw", "Ctw");
-			aParam.addMethod( method );
-			aParam.setAvailUnits(areaUnits);
+			inputs.label = "Sw";
+			inputs.desc = "Trapezoidal projected wing area.";
+			inputs.symbolURL = getResource("SwLabelImg");
+			inputs.theUnits = NonSI.SQUARE_FOOT;
+			inputs.availUnits = areaUnits;
+			inputs.verifierMethod = new SVerifier();
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("Sw.html"));
+			aParam.addMethod( new Sfn_b_AR("bw", "ARw") );
+			aParam.addMethod( new Sfn_b_Cr_Ct("bw", "Crw", "Ctw") );
 
 		//	Crw parameter
-			method = new Crfn_S_b_Ct("Sw", "bw", "Ctw");
-			imgURL = getResource("CrwLabelImg");
-			aParam = new AutoParam("Crw", imgURL, NonSI.FOOT, method, _pdb );
-			resource = MacOSUtilities.getResource("Crw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			aParam.setParamVerifier( new ChordVerifier() );
-			method = new Crfn_taper_Ct("taperw", "Ctw");
-			aParam.addMethod( method );
-			method = new Crfn_S_b_taper("Sw", "bw", "taperw");
-			aParam.addMethod( method );
-			method = new Crfn_Cbar_taper("MACw", "taperw");
-			aParam.addMethod( method );
-			aParam.setAvailUnits(lengthUnits);
-			AutoParam crParam = aParam;
+			inputs.label = "Crw";
+			inputs.desc = "Wing root chord length.";
+			inputs.symbolURL = getResource("CrwLabelImg");
+			inputs.theUnits = NonSI.FOOT;
+			inputs.availUnits = lengthUnits;
+			inputs.verifierMethod = new ChordVerifier();
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("Crw.html"));
+			aParam.addMethod( new Crfn_S_b_Ct("Sw", "bw", "Ctw") );
+			aParam.addMethod( new Crfn_taper_Ct("taperw", "Ctw") );
+			aParam.addMethod( new Crfn_S_b_taper("Sw", "bw", "taperw") );
+			aParam.addMethod( new Crfn_Cbar_taper("MACw", "taperw") );
 			
 		//	Ctw parameter
-			method = new Ctfn_S_b_Cr("Sw", "bw", "Crw");
-			imgURL = getResource("CtwLabelImg");
-			aParam = new AutoParam("Ctw", imgURL, NonSI.FOOT, method, _pdb );
-			resource = MacOSUtilities.getResource("Ctw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			aParam.setParamVerifier( new ChordVerifier() );
-			method = new Ctfn_taper_Cr("taperw", "Crw");
-			aParam.addMethod( method );
-			aParam.setAvailUnits(lengthUnits);
-			AutoParam ctParam = aParam;
+			inputs.label = "Ctw";
+			inputs.desc = "Wing tip chord length.";
+			inputs.symbolURL = getResource("CtwLabelImg");
+			inputs.theUnits = NonSI.FOOT;
+			inputs.availUnits = lengthUnits;
+			inputs.verifierMethod = new ChordVerifier();
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("Ctw.html"));
+			aParam.addMethod( new Ctfn_S_b_Cr("Sw", "bw", "Crw") );
+			aParam.addMethod( new Ctfn_taper_Cr("taperw", "Crw") );
 			
 		//	Taper ratio parameter
-			method = new taperfn_Cr_Ct("Crw", "Ctw");
-			imgURL = getResource("taperwLabelImg");
-			aParam = new AutoParam("taperw", imgURL, method, _pdb );
-			resource = MacOSUtilities.getResource("taperw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			aParam.setParamVerifier( new taperVerifier() );
-			method = new taperfn_Cr_Cbar("Crw", "MACw");
-			aParam.addMethod( method );
-			method = new taperfn_etaMAC("EtaMACw");
-			aParam.addMethod( method );
-			method = new taperfn_swpLE_swp4_AR("SweepLEw", "Sweep1/4cw", "ARw");
-			aParam.addMethod( method );
+			inputs.label = "taperw";
+			inputs.desc = "Wing tip-to-root chord taper ratio.";
+			inputs.symbolURL = getResource("taperwLabelImg");
+			inputs.theUnits = Dimensionless.UNIT;
+			inputs.availUnits = null;
+			inputs.verifierMethod = new taperVerifier();
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("taperw.html"));
+			aParam.addMethod( new taperfn_Cr_Ct("Crw", "Ctw") );
+			aParam.addMethod( new taperfn_Cr_Cbar("Crw", "MACw") );
+			aParam.addMethod( new taperfn_etaMAC("EtaMACw") );
+			aParam.addMethod( new taperfn_swpLE_swp4_AR("SweepLEw", "Sweep1/4cw", "ARw") );
 			
 		
 		//	MACw parameter
-			method = new Cbarfn_Cr_taper("Crw", "taperw");
-			imgURL = getResource("MACwLabelImg");
-			aParam = new AutoParam("MACw", imgURL, NonSI.FOOT, method, _pdb );
-			resource = MacOSUtilities.getResource("Cbarw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			aParam.setParamVerifier( new ChordVerifier() );
-			aParam.setAvailUnits(lengthUnits);
+			inputs.label = "MACw";
+			inputs.desc = "Wing mean geometric chord length.";
+			inputs.symbolURL = getResource("MACwLabelImg");
+			inputs.theUnits = NonSI.FOOT;
+			inputs.availUnits = lengthUnits;
+			inputs.verifierMethod = new ChordVerifier();
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("Cbarw.html"));
+			aParam.addMethod( new Cbarfn_Cr_taper("Crw", "taperw") );
 			
 			
 		//	EtaMACw parameter
-			method = new etaMACfn_taper("taperw");
-			imgURL = getResource("etaMACwLabelImg");
-			aParam = new AutoParam("EtaMACw", imgURL, method, _pdb );
-			resource = MacOSUtilities.getResource("etaMACw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()) );
-			aParam.setHelp(helpIconURL, help);
-			aParam.setParamVerifier( new EtaMACVerifier() );
-			method = new etaMACfn_yMAC_b("yMACw", "bw");
-			aParam.addMethod( method );
+			inputs.label = "EtaMACw";
+			inputs.desc = "Wing fractional spanwise location of mean geometric chord.";
+			inputs.symbolURL = getResource("etaMACwLabelImg");
+			inputs.theUnits = Dimensionless.UNIT;
+			inputs.availUnits = null;
+			inputs.verifierMethod = new EtaMACVerifier();
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("etaMACw.html"));
+			aParam.addMethod( new etaMACfn_taper("taperw") );
+			aParam.addMethod( new etaMACfn_yMAC_b("yMACw", "bw") );
 			
 			
 		//	yMACw parameter
-			method = new yMACfn_etaMAC_b("EtaMACw", "bw");
-			imgURL = getResource("yMACwLabelImg");
-			aParam = new AutoParam("yMACw", imgURL, NonSI.FOOT, method, _pdb );
-			resource = MacOSUtilities.getResource("yMACw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			aParam.setParamVerifier( new yMACVerifier() );
-			aParam.setAvailUnits(lengthUnits);
-			method = new yMACfn_xMAC_sweepLE("xMACw", "SweepLEw");
-			aParam.addMethod( method );
+			inputs.label = "yMACw";
+			inputs.desc = "Wing spanwise location of mean geometric chord.";
+			inputs.symbolURL = getResource("yMACwLabelImg");
+			inputs.theUnits = NonSI.FOOT;
+			inputs.availUnits = lengthUnits;
+			inputs.verifierMethod = new yMACVerifier();
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("yMACw.html"));
+			aParam.addMethod( new yMACfn_etaMAC_b("EtaMACw", "bw") );
+			aParam.addMethod( new yMACfn_xMAC_sweepLE("xMACw", "SweepLEw") );
 			
 			
 		//	xMACw parameter
-			method = new xMACfn_yMAC_sweepLE("yMACw", "SweepLEw");
-			imgURL = getResource("xMACwLabelImg");
-			aParam = new AutoParam("xMACw", imgURL, NonSI.FOOT, method, _pdb );
-			resource = MacOSUtilities.getResource("xMACw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			aParam.setAvailUnits(lengthUnits);
+			inputs.label = "xMACw";
+			inputs.desc = "Wing leading edge of MAC distance aft of apex.";
+			inputs.symbolURL = getResource("xMACwLabelImg");
+			inputs.theUnits = NonSI.FOOT;
+			inputs.availUnits = lengthUnits;
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("xMACw.html"));
+			aParam.addMethod( new xMACfn_yMAC_sweepLE("yMACw", "SweepLEw") );
 			
 			
 		//	SweepLEw parameter
-			method = new sweepLEfn_sweep4_AR_taper("Sweep1/4cw", "ARw", "taperw");
-			imgURL = getResource("sweepLEwLabelImg");
-			aParam = new AutoParam("SweepLEw", imgURL, NonSI.DEGREE_ANGLE, method, _pdb );
-			resource = MacOSUtilities.getResource("sweepLEw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			method = new sweepLEfn_sweepTE_AR_taper("SweepTEw", "ARw", "taperw");
-			aParam.addMethod( method );
-			method = new sweepLEfn_xMAC_yMAC("xMACw", "yMACw");
-			aParam.addMethod( method );
-			aParam.setAvailUnits(angularUnits);
-			AutoParam SweepLEParam = aParam;
+			inputs.label = "SweepLEw";
+			inputs.desc = "Wing leading edge sweep angle.";
+			inputs.symbolURL = getResource("sweepLEwLabelImg");
+			inputs.theUnits = NonSI.DEGREE_ANGLE;
+			inputs.availUnits = angularUnits;
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("sweepLEw.html"));
+			aParam.addMethod( new sweepLEfn_sweep4_AR_taper("Sweep1/4cw", "ARw", "taperw") );
+			aParam.addMethod( new sweepLEfn_sweepTE_AR_taper("SweepTEw", "ARw", "taperw") );
+			aParam.addMethod( new sweepLEfn_xMAC_yMAC("xMACw", "yMACw") );
 
 
 		//	Sweep1/4cw parameter
-			method = new sweep4fn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw");
-			imgURL = getResource("sweep4wLabelImg");
-			aParam = new AutoParam("Sweep1/4cw", imgURL, NonSI.DEGREE_ANGLE, method, _pdb );
-			resource = MacOSUtilities.getResource("sweep4w.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			aParam.setAvailUnits(angularUnits);
+			inputs.label = "Sweep1/4cw";
+			inputs.desc = "Wing 1/4 chord sweep angle.";
+			inputs.symbolURL = getResource("sweep4wLabelImg");
+			inputs.theUnits = NonSI.DEGREE_ANGLE;
+			inputs.availUnits = angularUnits;
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("sweep4w.html"));
+			aParam.addMethod( new sweep4fn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw") );
 
 
 		//	SweepTEw parameter
-			method = new sweepTEfn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw");
-			imgURL = getResource("sweeTEwLabelImg");
-			aParam = new AutoParam("SweepTEw", imgURL, NonSI.DEGREE_ANGLE, method, _pdb );
-			resource = MacOSUtilities.getResource("sweepTEw.html", "help", aName);
-			help = new BrowserHelp(new URL(docBase, resource.getPath()));
-			aParam.setHelp(helpIconURL, help);
-			aParam.setAvailUnits(angularUnits);
+			inputs.label = "SweepTEw";
+			inputs.desc = "Wing trailing edge sweep angle.";
+			inputs.symbolURL = getResource("sweeTEwLabelImg");
+			inputs.theUnits = NonSI.DEGREE_ANGLE;
+			inputs.availUnits = angularUnits;
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("sweepTEw.html"));
+			aParam.addMethod( new sweepTEfn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw") );
 
 
 		//	Have each parameter link up with the parameters that it depends on.
@@ -749,10 +749,20 @@ public class WingGeom extends MDIApplication {
 
 		/**
 		*  Method that uses the Java class loader to return the URL to a resource with the
-		*  specified resource bundle name.
+		*  specified resource bundle item name.
 		**/
 		private URL getResource(String resName) {
 			return this.getClass().getResource(_resBundle.getString(resName));
+		}
+		
+		/**
+		*  Method that returns a help method which loads the specified web page from
+		*  the "help" sub-directory in the application's MacOS bundle "Resources" directory.
+		**/
+		private BrowserHelp getHelp(String fileName) throws FileNotFoundException, MalformedURLException {
+			File resource = MacOSUtilities.getResource(fileName, "help", _appName);
+			BrowserHelp help = new BrowserHelp(new URL(_docBase, resource.getPath()));
+			return help;
 		}
 	}
 	

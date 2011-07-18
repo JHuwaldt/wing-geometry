@@ -26,6 +26,7 @@ import java.awt.GridBagLayout;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.io.File;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.io.IOException;
@@ -33,6 +34,7 @@ import java.io.FileNotFoundException;
 import java.net.URL;
 import java.net.MalformedURLException;
 import java.util.ResourceBundle;
+import java.util.jar.JarEntry;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.HyperlinkEvent;
@@ -52,10 +54,13 @@ import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.ui.StandardMacAboutFrame;
 
 import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.QuitListener;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MacOSUtilities;
 import jahuwaldt.swing.SplashScreen;
 import jahuwaldt.util.BrowserHelp;
+import jahuwaldt.io.FileUtils;
+import jahuwaldt.io.JarUtils;
 import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.js.pmethods.winggeom.*;
 
@@ -67,7 +72,7 @@ import jahuwaldt.js.pmethods.winggeom.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date: January 10, 1998
-*  @version  July 7, 2011
+*  @version  July 17, 2011
 **/
 public class WingGeom extends MDIApplication {
 	private static final short	WIN_WIDTH = 640;					//	Application frame width & height.
@@ -83,6 +88,9 @@ public class WingGeom extends MDIApplication {
 	*  New localities can be added by adding additional properties files.
 	**/
 	private static final ResourceBundle _resBundle = ResourceBundle.getBundle("appStrings", java.util.Locale.getDefault());
+	
+	//	The base File for the help files used by this application.
+	private static File _helpBase;
 	
 
 	//-----------------------------------------------------------------------------------
@@ -132,6 +140,19 @@ public class WingGeom extends MDIApplication {
 	public WingGeom(String aName) throws Exception {
 	    super(aName);
 		
+		//	Extract the help files from this application's JAR file into a temporary directory
+		//	so that they can be accessed by a web browser.
+		_helpBase = extractHelpFiles();
+		
+		//	Create a quit listener that deletes our help files which have been saved off.
+		this.addQuitListener(new QuitListener() {
+			public boolean quit() {
+				//	Delete the temporary directory created earlier.
+				FileUtils.deleteDirectory(_helpBase);
+				return false;
+			}
+		});
+		
 		//  Create the menu bar.
 		JMenuBar menuBar = createMenuBar(false);
 	    
@@ -148,7 +169,39 @@ public class WingGeom extends MDIApplication {
 		
 	}
 	
-
+	
+	/**
+	*  Method that extracts the help files from this application's JAR file and saves them
+	*  in a temporary directory.  A reference to the temporary directory is returned.
+	**/
+	private File extractHelpFiles() throws Exception {
+		
+		//	Get a reference to the JAR file that this program is running from.
+		URL jarURL = this.getClass().getProtectionDomain().getCodeSource().getLocation();
+		
+		//	Create a temporary directory.
+		File tmpDir = FileUtils.createTempDirectory("WingGeom");
+		
+		//	Extract the help directory from inside the JAR into the temporary directory.
+		InputStream is = jarURL.openStream();
+		JarUtils.extractJar(is, tmpDir, new JarEntry("help"));
+		is.close();
+		
+		return tmpDir;
+	}
+	
+	/**
+	*  Return a reference to the help files as a URL.
+	*
+	*  @param fileName  The name of the particular help file requested.
+	*  @return A URL pointing to the specified help file (which is in a temporary directory
+	*          as it is extracted from this application's JAR file).
+	**/
+	public URL getHelpFileURL(String fileName) throws MalformedURLException {
+		return new URL(_helpBase.toURI().toURL(), "help/" + fileName);
+	}
+	
+	
 	/**
 	*  Handle the user choosing the "New..." from the File
 	*  menu.  Creates a new document window and returns a reference to it.
@@ -349,7 +402,7 @@ public class WingGeom extends MDIApplication {
 			
 			//  Create a standard set of credits if we didn't find the text file.
 			text = "<html><body><b>Author:</b><br>Joseph A. Huwaldt<br>";
-			text += "<a href=\"mailto:jbhuw@mac.com\">jbhuw@mac.com</a><br>";
+			text += "<a href=\"mailto:jbhuw@me.com\">jbhuw@me.com</a><br>";
 			text += "<P ALIGN=CENTER><BR>" + getResourceBundle().getString("appName") + " comes with ABSOLUTELY NO WARRANTY;";
 			text += "</body></html>";
 		}
@@ -370,9 +423,6 @@ public class WingGeom extends MDIApplication {
 		//  The object that generates the geometry view for this window.
 		private TopViewPanel _geomView;
 		
-		//	The URL representing the application bundle directory on the user's file system.
-		private URL _docBase = AppUtilities.getDocumentBase();
-	
 		//	The application name.
 		private String _appName = _resBundle.getString("appName");
 		
@@ -757,11 +807,11 @@ public class WingGeom extends MDIApplication {
 		
 		/**
 		*  Method that returns a help method which loads the specified web page from
-		*  the "help" sub-directory in the application's MacOS bundle "Resources" directory.
+		*  the "help" sub-directory in the application's JAR file.
 		**/
 		private BrowserHelp getHelp(String fileName) throws FileNotFoundException, MalformedURLException {
-			File resource = MacOSUtilities.getResource(fileName, "help", _appName);
-			BrowserHelp help = new BrowserHelp(new URL(_docBase, resource.getPath()));
+			URL helpURL = getHelpFileURL(fileName);
+			BrowserHelp help = new BrowserHelp(helpURL);
 			return help;
 		}
 	}

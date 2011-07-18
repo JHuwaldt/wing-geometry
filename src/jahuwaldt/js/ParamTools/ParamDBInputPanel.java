@@ -1,7 +1,7 @@
 /*
 *   ParamDBInputPanel - Panel that neatly displays ParamInput boxes.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -30,7 +30,7 @@ import java.util.ResourceBundle;
 import java.net.MalformedURLException;
 
 import jahuwaldt.js.ParamTools.*;
-import jahuwaldt.swing.ExtendedUndoManager;
+import jahuwaldt.swing.undo.ExtendedUndoManager;
 
 
 /**
@@ -40,7 +40,7 @@ import jahuwaldt.swing.ExtendedUndoManager;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version September 24, 2009
+*  @version July 16, 2011
 **/
 public class ParamDBInputPanel extends JPanel {
 

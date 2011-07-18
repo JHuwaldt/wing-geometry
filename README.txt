@@ -1,28 +1,43 @@
 README for:  Wing Geometry
-Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.3.0
-Date:  January 17, 2004
+Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
+Version:  1.4.0
+Date:  July 17, 2011
 Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/WingGeom/WingGeometry.html
 
 
-This Java program calculates parameters related to trapazoidal airplane wing geometry.  Simply type in the parameters that you know with the appropriate units, and the other parameters will be calculated automatically.  Parameters can be entered in any order.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
+This Java program calculates parameters related to trapezoidal airplane wing geometry.  Simply type in the parameters that you know with the appropriate units, and the other parameters will be calculated automatically.  Parameters can be entered in any order.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
+
+Installation Instructions:
+
+MacOS X:
+You should have received this application as a compressed disk image file (WingGeometry_#.#.#_MacOSX.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Wing Geometry), this read me file (README.txt), and some license related legalese.
+
+To install this program, simply drag the Wing Geometry icon to a convenient location on your hard drive. In MacOS X this is usually the "Applications" directory, but you are free to put it anywhere you want.
+
+The application file should work properly on MacOS X 10.5 or later right out of the box. No additional software required.
 
 
-MacOS X Instructions:
+Windows:
+You will first have to make sure that you have the J2SE 1.5 or later installed on your computer.  If you do not, you can get it from:  http://java.sun.com
 
-You should have recieved this application as a disk image file (Wing Geometry.dmg).  This disk image file, when mounted, should contain the application icon (Wing Geometry.app), this readme file (README.txt), and a Zip archive containing the source code to this program (WingGeomSrc.zip).
+You should have received this application as a ZIP archive file (WingGeometry_#.#.#_Windows.zip). Uncompress this archive.  It contains an executable file named WinGeometry.exe, this read me file and some license information.
 
-To install this program, simply drag the "Wing Geometry.app" icon to a convenient location on your system.  In MacOS X this is usually the "Applications" directory, but you are free to put it anywhere you please (aren't Macs great!).
+To install this program, simply drag the WingGeometry.exe icon to a convenient location on your hard drive.  It should work from anywhere.
 
 
-Windows Instructions:
+Linux (and many flavors of UNIX):
+You will first have to make sure that you have the J2SE 1.5 or later installed on your computer and on your search path.  If you do not, you can get it from:  http://java.sun.com
 
-You will first have to make sure that you have the J2SE 1.3 or later installed on your computer.  If you do not, you can get it from:  http://java.sun.com
+You should have received this application as a compressed archive file (WingGeometry_#.#.#_Linux.tgz). After decompressing this file using "tar -xvzf WingGeometry_#.#.#_Linux.tgz", you will get a file named WingGeometry.jar, this read me file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
 
-You should have recieved this application as a Zip compressed executable file.  Decompress the archive and you will get a file named "install.exe".  Run this installer.  It will make sure that everything gets put where it belongs.  If you have a previous version of this program installed, you need to "uninstall" the old version first.  You can find the uninstaller program in the same directory that you originally installed the program into.
+java -jar WingGeometry.jar
+
+You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version 1.4.0     17-JUL-2011
+This is a minor update that modernizes much of the code base, changes the package used for units, and fixes a number of user interface bugs.  This is also the first release that does not require an installer on Windows and Linux/UNIX.  Finally, this release features a new application icon.
 
 Version: 1.3.0    17-JAN-2006
 Added a planform view of the wing represented by the values in the text boxes.
@@ -31,7 +46,7 @@ Version: 1.2.0    22-MAY-2004
 Started using a new library that improves MacOS X integration.  As a side-effect, the application on any platform can now have multiple windows open at a time and there is a "Windows" menu that can be used to navigate between all open windows.
 
 Version 1.1.0    06-NOV-2003
-Fundamentally changed the algorithm used to locate resources (images, help files, etc) to be more robust, especially on Linux. ÊOtherwise, there are no significant changes over the previous version.
+Fundamentally changed the algorithm used to locate resources (images, help files, etc) to be more robust, especially on Linux.  Otherwise, there are no significant changes over the previous version.
 
 Version 1.0.1    20-MAY-2002
 Began tracking the revision history for this program. This release (1.0.1) was primarily a code cleanup to support the 1st release of the full source code. No functional change over the previous version. Dropped support for MacOS 9.
@@ -56,4 +71,4 @@ Feel free to contact me if you have any problems or questions about this program
 Ad astra,
 
 Joseph A. Huwaldt
-jhuwaldt@mac.com
+jhuwaldt@me.com

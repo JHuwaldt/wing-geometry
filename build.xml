@@ -87,17 +87,6 @@
 				<include name="*.jar"/>
 			</fileset>			
 		</copy>
-		<!-- copy the help files -->
-		<copy toDir="${application.resources}/help">
-			<fileset dir="${resources_macosx}/help">
-				<include name="*"/>
-			</fileset>			
-		</copy>
-		<copy toDir="${application.resources}/help/images">
-			<fileset dir="${resources_macosx}/help/images">
-				<include name="*"/>
-			</fileset>			
-		</copy>
 	</target>
 
 	<target name="exe" depends="jar" description="Make a double-clickable Windows application">

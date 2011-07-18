@@ -38,6 +38,7 @@ DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR &>/dev/null
 svn export file:///Users/jhuwaldt/Programming/Repositories/WingGeometry/trunk/ $DEST_DIR
 rm -rf $DEST_DIR/art
+mkdir $DEST_DIR/dist
 cp dist/WingGeometry.jar $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party
 cp -r ../MyJavaLib/JARs/jscience-4.3 $DEST_DIR/Third_Party/.

@@ -120,12 +120,9 @@
         </exec>
     </target>
     
-    <target name="clean" description="Remove build directories">
+    <target name="clean" description="Remove build and dist directories">
 		<delete dir="${bin}"/>
 		<delete dir="${jars}"/>
-		<delete dir="${dist}/${ant.project.name}.app"/>
-		<delete includeemptydirs="true">
-			<fileset dir="${dist}" includes="*.jar" />
-		</delete>
+		<delete dir="${dist}"/>
 	</target>
 </project>

@@ -37,7 +37,7 @@ import java.util.Calendar;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 16, 2000
-*  @version  July 19, 2010
+*  @version  July 17, 2011
 **/
 public class AppUtilities {
 
@@ -272,11 +272,22 @@ public class AppUtilities {
 		//	First see if the program was installed using ZeroG's Install Anywhere installer.
 		String dir = System.getProperty( "lax.root.install.dir" );
 		
-		if (dir == null || dir.equals(""))
+		if (dir == null || dir.equals("")) {
+			try {
+				//	Try this class's code source location as a file.
+				URL location = AppUtilities.class.getProtectionDomain().getCodeSource().getLocation();
+				File file = new File(location.toURI());
+				if (file.exists()) {
+					file = file.getParentFile();
+					return file.toURI().toURL();
+				}
+			} catch (Exception e) { /* Just move on. */ }
+			
 			//	Fall back on "user.dir" if all else fails.
 			//	However, on some systems this will return the directory where the program is executed,
 			//	not where it is installed.
 			dir = System.getProperty( "user.dir" );
+		}
 		
 		//	Deal with different file separator characters.
 		String urlDir = dir.replace( File.separatorChar, '/' );

@@ -1,7 +1,7 @@
 /*
 *   ARfn_b_Cr_Ct - Method for calculating AR based on b, Cr, and Ct.
 *
-*   Copyright (C) 1999-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1999-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or

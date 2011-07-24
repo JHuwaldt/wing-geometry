@@ -1,7 +1,7 @@
 /*
 *   AutoParam - An automatically updating parameter object.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -50,7 +50,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version April 25, 2009
+*  @version July 24, 2011
 *  @see ParamDatabase
 **/
 public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observer {
@@ -511,7 +511,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 				//	Get the correct parameter from the database.
 				Param theParam = _pdb.get( _currInputs[i] );
 				
-				//	Get parameter's current value in reference units.
+				//	Get parameter's current value.
 				value = theParam.get();
 				
 				//	Store the value in the input array.
@@ -519,7 +519,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 			}
 			
 			try {
-				//	Calculate the value (in reference units) of this parameter using it's calc method.
+				//	Calculate the value of this parameter using it's calc method.
 				value = _currMethod.calc( _inputValues );
 				
 			} catch (Exception e) {

@@ -1,7 +1,7 @@
 /*
 *   Parameter -- An amount represented by a number and a unit of measure.
 *
-*   Copyright (C) 2008-2009 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -63,7 +63,7 @@ import javax.realtime.MemoryArea;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version October 29, 2009
+*  @version July 24, 2011
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
@@ -206,6 +206,7 @@ public final class Parameter<Q extends Quantity> implements
  	* @return the corresponding measure object.
  	*/
 	public static <Q extends Quantity> Parameter<Q> valueOf(double value, Unit<Q> unit) {
+		if (unit == null)	throw new NullPointerException("unit may not be null");
 		Parameter<Q> m = Parameter.newInstance(unit);
 		m._value = value;
 		return m;

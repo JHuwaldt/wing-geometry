@@ -50,7 +50,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: July 14, 1999
-*  @version April 25, 2009
+*  @version July 19, 2010
 **/
 public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 
@@ -68,7 +68,7 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
 	/**
 	*  Constructs an AdvParamInput class that accepts an AdvParam for input.
 	*
-	*  @param  The AdvParam object that this input field should use.
+	*  @param  param The AdvParam object that this input field should use.
 	*  @throws MalformedURLException if either the path to the symbol or help icon image
 	*          files could not be combined with the application location and turned into a URL.
 	**/

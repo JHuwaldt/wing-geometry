@@ -1,7 +1,7 @@
 /*
 *   ParamInput - Panel used for entering Param values using a text field.
 *
-*   Copyright (C) 1997-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1997-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -53,7 +53,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version September 24, 2009
+*  @version July 24, 2011
 **/
 public class ParamInput<Q extends Quantity> extends JPanel {
 
@@ -113,7 +113,7 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 	/**
 	*  Constructs a ParamInput class that accepts a Param object for input.
 	*
-	*  @param  The Param object that this input field should be associated with.
+	*  @param  param The Param object that this input field should be associated with.
 	**/
 	public ParamInput( Param<Q> param ) {
 

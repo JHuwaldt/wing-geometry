@@ -33,6 +33,8 @@ import java.io.IOException;
 import java.io.FileNotFoundException;
 import java.net.URL;
 import java.net.MalformedURLException;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.ResourceBundle;
 import java.util.jar.JarEntry;
 import javax.swing.*;
@@ -56,7 +58,6 @@ import net.roydesign.ui.StandardMacAboutFrame;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.QuitListener;
 import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MacOSUtilities;
 import jahuwaldt.swing.SplashScreen;
 import jahuwaldt.util.BrowserHelp;
 import jahuwaldt.io.FileUtils;
@@ -72,7 +73,7 @@ import jahuwaldt.js.pmethods.winggeom.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date: January 10, 1998
-*  @version  July 17, 2011
+*  @version  July 19, 2011
 **/
 public class WingGeom extends MDIApplication {
 	private static final short	WIN_WIDTH = 640;					//	Application frame width & height.
@@ -449,20 +450,20 @@ public class WingGeom extends MDIApplication {
 
 			//	Display input boxes for all the parameters in this window.
 			int i = 0;
-			String pLabels[] = new String[13];
-			pLabels[i] = "bw";			++i;
-			pLabels[i] = "ARw";			++i;
-			pLabels[i] = "Sw";			++i;
-			pLabels[i] = "Crw";			++i;
-			pLabels[i] = "Ctw";			++i;
-			pLabels[i] = "taperw";		++i;
-			pLabels[i] = "SweepLEw";	++i;
-			pLabels[i] = "Sweep1/4cw";	++i;
-			pLabels[i] = "SweepTEw";	++i;
-			pLabels[i] = "MACw";		++i;
-			pLabels[i] = "EtaMACw";		++i;
-			pLabels[i] = "yMACw";		++i;
-			pLabels[i] = "xMACw";		++i;
+			List<String> pLabels = new ArrayList();
+			pLabels.add("bw");
+			pLabels.add("ARw");
+			pLabels.add("Sw");
+			pLabels.add("Crw");
+			pLabels.add("Ctw");
+			pLabels.add("taperw");
+			pLabels.add("SweepLEw");
+			pLabels.add("Sweep1/4cw");
+			pLabels.add("SweepTEw");
+			pLabels.add("MACw");
+			pLabels.add("EtaMACw");
+			pLabels.add("yMACw");
+			pLabels.add("xMACw");
 			
 			//	Layout the content of the frame.
 			Container cp = this.getContentPane();
@@ -484,7 +485,7 @@ public class WingGeom extends MDIApplication {
 			//  Add the geometry pane to the lower part of the window.
 			cp.add(_geomView, BorderLayout.SOUTH);
 			
-			//  Size the window and then display it.
+			//  Size the window and position it.
 			AppUtilities.positionWindow( this, WIN_WIDTH, WIN_HEIGHT );
 		}
 		
@@ -561,7 +562,7 @@ public class WingGeom extends MDIApplication {
 		*                   to be displayed.
 		*  @return A panel containing all the parameter input boxes.
 		**/
-		private JPanel layoutOrderedParams(ParamDatabase pdb, String[] pLabels) throws MalformedURLException {
+		private JPanel layoutOrderedParams(ParamDatabase pdb, List<String> pLabels) throws MalformedURLException {
 			int columns = 3;
 			int xPos=0, yPos=0;
 			

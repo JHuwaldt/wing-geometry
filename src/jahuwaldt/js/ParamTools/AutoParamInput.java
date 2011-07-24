@@ -1,7 +1,7 @@
 /*
 *   AutoParamInput - Object used for entering AutoParam values using a text field.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -55,7 +55,7 @@ import javax.measure.quantity.Quantity;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: January 13, 1998
-*  @version September 24, 2009
+*  @version July 24, 2011
 **/
 public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> implements Observer {
 
@@ -69,7 +69,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 	/**
 	*  Constructs an AutoParamInput object using the given parameter.
 	*
-	*  @param  The parameter object that this input field should use.
+	*  @param  param The parameter object that this input field should use.
 	*  @throws MalformedURLException if either the path to the symbol or help icon image
 	*          files could not be combined with the application location and turned into a URL.
 	**/
@@ -249,6 +249,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 				notifyEditListeners(edit);
 				
 			} catch (Exception err) {
+				err.printStackTrace();
 				JOptionPane.showMessageDialog ( this, "The value entered caused an error in calculating "
 								+ err.getMessage() + ".",
 								"Update Error",

@@ -1,7 +1,7 @@
 /*
 *   Param - Base class for all parameter value objects.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1997-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -41,7 +41,7 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version April 24, 2009
+*  @version July 24, 2011
 **/
 public class Param<Q extends Quantity> implements java.io.Serializable {
 
@@ -140,7 +140,7 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
 	public void set( Parameter<Q> value ) {
 		
 		if (!value.isNaN()) {
-			_theValue = value;
+			_theValue = value.to(_theValue.getUnit());
 			_defined = true;
 		} else
 			makeUndefined();

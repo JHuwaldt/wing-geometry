@@ -527,7 +527,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 				// Inform the object calling this one of the problem.
 				makeUndefined();
 				makeAuto();
-				throw new IllegalArgumentException(getLabel());
+				throw new IllegalArgumentException(getLabel(), e);
 			}
 
 			Parameter old_value = this.get();

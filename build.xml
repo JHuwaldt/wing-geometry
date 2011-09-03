@@ -60,7 +60,6 @@
 		<mkdir dir="${dist}"/>
 		<mkdir dir="${application.resources.java}"/>
 		<mkdir dir="${application.macos}"/>
-		<mkdir dir="${application.resources}/help"/>
 		<!-- copy jars -->
 		<copy toDir="${application.resources.java}">
 			<fileset dir="${jars}">

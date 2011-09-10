@@ -71,7 +71,7 @@ import jahuwaldt.js.pmethods.winggeom.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date: January 10, 1998
-*  @version  July 24, 2011
+*  @version  September 10, 2011
 **/
 public class WingGeom extends MDIApplication {
 	private static final short	WIN_WIDTH = 640;					//	Application frame width & height.
@@ -473,7 +473,7 @@ public class WingGeom extends MDIApplication {
 					_resBundle.getString("appModDate")), BorderLayout.NORTH);
 
 			//	Add the input parameters to be displayed to the window.
-			cp.add(new ParamDBInputPanel(pdb, pLabels, 3, _resBundle, null), BorderLayout.CENTER);
+			cp.add(new ParamDBInputPanel(_pdb, pLabels, 3, _resBundle, null), BorderLayout.CENTER);
 
 			//  Create and link the geometry generator to the appropriate parameters.
 			_geomView = new TopViewPanel((AutoParam)_pdb.get("Crw"), (AutoParam)_pdb.get("Ctw"),

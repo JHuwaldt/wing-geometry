@@ -1,7 +1,7 @@
 README for:  Wing Geometry
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.4.0
-Date:  July 17, 2011
+Version:  1.5.0
+Date:  September 11, 2011
 Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/WingGeom/WingGeometry.html
 
 
@@ -20,9 +20,9 @@ The application file should work properly on MacOS X 10.5 or later right out of 
 Windows:
 You will first have to make sure that you have the J2SE 1.5 or later installed on your computer.  If you do not, you can get it from:  http://java.sun.com
 
-You should have received this application as a ZIP archive file (WingGeometry_#.#.#_Windows.zip). Uncompress this archive.  It contains an executable file named WinGeometry.exe, this read me file and some license information.
+You should have received this application as a ZIP archive file (WingGeometry_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named WinGeometry.jar, this read me file and some license information.
 
-To install this program, simply drag the WingGeometry.exe icon to a convenient location on your hard drive.  It should work from anywhere.
+To install this program, simply drag the WingGeometry.jar icon to a convenient location on your hard drive and double-click on it to start it.  It should work from anywhere.
 
 
 Linux (and many flavors of UNIX):
@@ -36,6 +36,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version 1.5.0     11-SEP-2011
+This update fixes a unit bug, adds a new parameter (the longitudinal location of the 1/4 chord of the mean aerodynamic chord) and adds some additional calculation methods to the other parameters.  This revision also removes the Windows EXE file distributed with the previous version in favor of a double-clickable JAR file (the help methods did not work with the EXE file).
+
 Version 1.4.0     17-JUL-2011
 This is a minor update that modernizes much of the code base, changes the package used for units, and fixes a number of user interface bugs.  This is also the first release that does not require an installer on Windows and Linux/UNIX.  Finally, this release features a new application icon.
 

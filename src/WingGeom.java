@@ -71,7 +71,7 @@ import jahuwaldt.js.pmethods.winggeom.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date: January 10, 1998
-*  @version  September 10, 2011
+*  @version  September 11, 2011
 **/
 public class WingGeom extends MDIApplication {
 	private static final short	WIN_WIDTH = 640;					//	Application frame width & height.
@@ -106,6 +106,7 @@ public class WingGeom extends MDIApplication {
 			//	Display splash screen at applications startup.
 			URL resource = WingGeom.class.getResource(_resBundle.getString("splashScreenImg"));
 			SplashScreen splash = new SplashScreen(resource, null, SplashScreen.ONE_SECOND*4);
+			Thread.sleep(SplashScreen.ONE_SECOND);
 
 			// Create an instance of our application.
 			WingGeom application = new WingGeom(_resBundle.getString("appName"));
@@ -462,6 +463,7 @@ public class WingGeom extends MDIApplication {
 			pLabels.add("EtaMACw");
 			pLabels.add("yMACw");
 			pLabels.add("xMACw");
+			pLabels.add("xMAC4w");
 			
 			//	Layout the content of the frame.
 			Container cp = this.getContentPane();
@@ -601,6 +603,7 @@ public class WingGeom extends MDIApplication {
 			aParam.addMethod( new ARfn_b_S("bw", "Sw") );
 			aParam.addMethod( new ARfn_b_Cr_Ct("bw", "Crw", "Ctw") );
 			aParam.addMethod( new ARfn_sweepLE_sweep4_taper("SweepLEw", "Sweep1/4cw", "taperw") );
+			aParam.addMethod( new ARfn_sweepLE_sweepTE_taper("SweepLEw", "SweepTEw", "taperw") );
 			
 		//	Sw parameter
 			inputs.label = "Sw";
@@ -653,6 +656,7 @@ public class WingGeom extends MDIApplication {
 			aParam.addMethod( new taperfn_Cr_Cbar("Crw", "MACw") );
 			aParam.addMethod( new taperfn_etaMAC("EtaMACw") );
 			aParam.addMethod( new taperfn_swpLE_swp4_AR("SweepLEw", "Sweep1/4cw", "ARw") );
+			aParam.addMethod( new taperfn_swpLE_swpTE_AR("SweepLEw", "SweepTEw", "ARw") );
 			
 		
 		//	MACw parameter
@@ -703,6 +707,18 @@ public class WingGeom extends MDIApplication {
 			aParam = new AutoParam( inputs );
 			aParam.setHelp(helpIconURL, getHelp("xMACw.html"));
 			aParam.addMethod( new xMACfn_yMAC_sweepLE("yMACw", "SweepLEw") );
+			aParam.addMethod( new xMACfn_xMAC4_Cbar("xMAC4w", "MACw") );
+			
+		//	xMAC4w parameter
+			inputs.label = "xMAC4w";
+			inputs.desc = "Wing 1/4 MAC distance aft of the apex.";
+			inputs.symbolURL = getResource("xMAC4wLabelImg");
+			inputs.theUnits = NonSI.FOOT;
+			inputs.availUnits = lengthUnits;
+			inputs.verifierMethod = null;
+			aParam = new AutoParam( inputs );
+			aParam.setHelp(helpIconURL, getHelp("xMAC4w.html"));
+			aParam.addMethod( new xMAC4fn_xMAC_Cbar("xMACw", "MACw") );
 			
 			
 		//	SweepLEw parameter

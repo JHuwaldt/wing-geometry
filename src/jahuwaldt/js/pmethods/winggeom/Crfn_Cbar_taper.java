@@ -1,7 +1,7 @@
 /*
 *   Crfn_Cbar_taper - Method for calculating Cr as a function of Cbar and taper.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -37,7 +37,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 6, 1999
-*  @version  April 26, 2009
+*  @version  March 22, 2012
 **/
 public class Crfn_Cbar_taper extends AbstractParamMethod<Length> {
 
@@ -64,7 +64,7 @@ public class Crfn_Cbar_taper extends AbstractParamMethod<Length> {
 	**/
 	public Parameter<Length> calc( Parameter[] inputs ) {
 		double Cbar = inputs[0].doubleValue(SI.METER);
-		double taper = inputs[1].doubleValue(SI.METER);
+		double taper = inputs[1].getValue();
 		double Cr = 3. * 0.5 * Cbar * (1 + taper) / (1 + taper + taper * taper);
 		return Parameter.valueOf(Cr, SI.METER).to(inputs[0].getUnit());
 	}

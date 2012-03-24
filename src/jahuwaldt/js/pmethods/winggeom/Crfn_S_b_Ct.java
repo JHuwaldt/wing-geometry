@@ -1,7 +1,7 @@
 /*
 *   Crfn_S_b_Ct - Method for calculating Cr as a function of S, b and Ct.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -37,7 +37,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  February 6, 1999
-*  @version April 26, 2009
+*  @version March 22, 2012
 **/
 public class Crfn_S_b_Ct extends AbstractParamMethod<Length> {
 
@@ -68,7 +68,7 @@ public class Crfn_S_b_Ct extends AbstractParamMethod<Length> {
 		Parameter S = inputs[0];
 		Parameter b = inputs[1];
 		Parameter Ct = inputs[2];
-		Parameter Cr = S.times(2).divide(b.minus(Ct));		//	Cr = 2 * S / b - Ct
+		Parameter Cr = S.times(2).divide(b).minus(Ct);		//	Cr = 2 * S / b - Ct
 		return Cr.asType(Length.class);
 	}
 

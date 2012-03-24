@@ -28,13 +28,13 @@ import javolution.lang.ValueType;
 
 
 /**
-* <p> This class represents a 3 element {@link Vector vector} of {@link Parameter}
+* <p> This class represents a 3 element vector of {@link Parameter}
 *	elements representing a geometrical coordinate. </p>
 * 
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 21, 2008
-*  @version October 28, 2009
+*  @version November 1, 2009
 **/
 public abstract class Coordinate3D<Q extends Quantity> extends
 			AbstractParamVector<Q,Coordinate3D<Q>> implements ValueType {
@@ -81,6 +81,26 @@ public abstract class Coordinate3D<Q extends Quantity> extends
 			}
 		} catch (Exception e) {
 			return false;
+		}
+		
+		return true;
+	}
+
+	/**
+ 	* Compares this Coordinate3D for approximate equality to zero
+ 	* (all the values are within the numerical roundoff error of zero).
+	*
+ 	* @return <code>true</code> if this Coordinate3D is approximately equal to zero;
+ 	* 		  <code>false</code> otherwise.
+	**/
+	public boolean isApproxZero() {
+		
+		double eps = Parameter.epsValue(0);
+		Vector3D thisV3D = this.toVector3D();
+		for (int i=0; i < 3; ++i) {
+			double thisVal = thisV3D.getValue(i);
+			if (MathLib.abs(thisVal) >= eps)
+				return false;
 		}
 		
 		return true;

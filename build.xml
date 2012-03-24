@@ -42,12 +42,15 @@
 	<target name="jar" depends="compile" description="Build jar">
 		<mkdir dir="${jars}"/>
 		<jar jarfile="${jars}/${ant.project.name}.jar" basedir="${bin}" manifest="${resources}/Manifest" duplicate="preserve">
+			<!-- Merge library jars into final jar file -->
+			<zipgroupfileset refid="lib.jars"/>
 			<!-- Inject resources -->
 			<fileset dir="${resources}/"
 				excludes="${resources}/Manifest"
 			/>
-			<!-- Merge library jars into final jar file -->
-			<zipgroupfileset refid="lib.jars"/>
+			<fileset dir="${src}/"
+				excludes="*/.java"
+			/>
 		</jar>
 	</target>
 	

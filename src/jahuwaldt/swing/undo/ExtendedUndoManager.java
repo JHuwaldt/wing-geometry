@@ -3,7 +3,6 @@ package jahuwaldt.swing.undo;
 
 import javax.swing.event.*;
 import javax.swing.undo.*;
-import java.util.Enumeration;
 import java.util.Vector;
 
 
@@ -12,6 +11,7 @@ import java.util.Vector;
 * (1) The ability to add & remove listeners and (2) the ability to gain more
 * extensive access to the edits being managed.  See: O'Reilly's Java Swing (1st edition).
 **/
+@SuppressWarnings("serial")
 public class ExtendedUndoManager extends UndoManager implements UndoableEditListener {
 
 	private ExtendedUndoableEditSupport support = new ExtendedUndoableEditSupport();
@@ -47,7 +47,7 @@ public class ExtendedUndoManager extends UndoManager implements UndoableEditList
 	**/
 	public synchronized UndoableEdit[] getUndoableEdits() {
 		int size = edits.size();
-		Vector v = new Vector(size);
+		Vector<UndoableEdit> v = new Vector<UndoableEdit>(size);
 		for (int i=size-1;i>=0;i--) {
 			UndoableEdit u = (UndoableEdit)edits.elementAt(i);
 			if (u.canUndo() && u.isSignificant())
@@ -64,7 +64,7 @@ public class ExtendedUndoManager extends UndoManager implements UndoableEditList
 	**/
 	public synchronized UndoableEdit[] getRedoableEdits() {
 		int size = edits.size();
-		Vector v = new Vector(size);
+		Vector<UndoableEdit> v = new Vector<UndoableEdit>(size);
 		for (int i=0; i<size; i++) {
 			UndoableEdit u = (UndoableEdit)edits.elementAt(i);
 			if (u.canRedo() && u.isSignificant())

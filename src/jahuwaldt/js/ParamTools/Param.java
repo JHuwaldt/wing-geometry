@@ -1,7 +1,7 @@
 /*
 *   Param - Base class for all parameter value objects.
 *
-*   Copyright (C) 1997-2011 by Joseph A. Huwaldt
+*   Copyright (C) 1997-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -42,9 +42,11 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 23, 1997
-*  @version September 3, 2011
+*  @version May 27, 2012
 **/
 public class Param<Q extends Quantity> implements java.io.Serializable {
+
+	private static final long serialVersionUID = 8612771552684695545L;
 
 	/**
 	*  The resource bundle for this package.

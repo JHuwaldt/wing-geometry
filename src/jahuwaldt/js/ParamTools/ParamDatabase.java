@@ -22,6 +22,7 @@
 package jahuwaldt.js.ParamTools;
 
 import java.util.*;
+import java.io.PrintStream;
 import java.io.Serializable;
 import java.io.IOException;
 
@@ -39,7 +40,7 @@ import java.io.IOException;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt	Date:	January 10, 1998
-*  @version  May 27, 2012
+*  @version  May 28, 2012
 **/
 public class ParamDatabase implements Iterable<Param<?>>, Serializable {
 
@@ -155,6 +156,17 @@ public class ParamDatabase implements Iterable<Param<?>>, Serializable {
 		return theDB.toString();
 	}
 
+	/**
+	*  Method that lists out the contents of this database
+	*  to a print stream; one parameter per line.
+	**/
+	public void list(PrintStream out) {
+		for (Iterator<Param<?>> i = iterator(); i.hasNext(); ) {
+			Param<?> aParam = i.next();
+			out.println(aParam.toString());
+		}
+	}
+	
 
 	//-----------------------------------------------------------------------------
 	/**

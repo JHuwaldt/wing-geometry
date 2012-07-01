@@ -1,8 +1,8 @@
 README for:  Wing Geometry
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.5.0
-Date:  September 11, 2011
-Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/WingGeom/WingGeometry.html
+Version:  1.5.2
+Date:  June 30, 2012
+Web site:  http://thehuwaldtfamily.org/java/Applications/WingGeom/WingGeometry.html
 
 
 This Java program calculates parameters related to trapezoidal airplane wing geometry.  Simply type in the parameters that you know with the appropriate units, and the other parameters will be calculated automatically.  Parameters can be entered in any order.  As soon as enough information has been entered, the remaining parameters will be updated automatically.
@@ -36,6 +36,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version 1.5.2     30-JUN-2012
+Fixes a bug that prevented the user from entering numbers that start with a minus sign or a decimal point.
+
 Version 1.5.0     11-SEP-2011
 This update fixes a unit bug, adds a new parameter (the longitudinal location of the 1/4 chord of the mean aerodynamic chord) and adds some additional calculation methods to the other parameters.  This revision also removes the Windows EXE file distributed with the previous version in favor of a double-clickable JAR file (the help methods did not work with the EXE file).
 
@@ -57,7 +60,7 @@ Began tracking the revision history for this program. This release (1.0.1) was p
 
 Legal Notice:
 Wing Geometry is a program for calculating trapezoidal wing geometry parameters.
-Copyright (C) 1998-2006  Joseph A. Huwaldt
+Copyright (C) 1998-2012  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
@@ -67,7 +70,7 @@ You should have received a copy of the GNU General Public License along with thi
     http://www.gnu.org/copyleft/gpl.html
 
 The source code for this program is available for download here:
-http://homepage.mac.com/jhuwaldt/java/Applications/WingGeom/WingGeometry.html
+http://thehuwaldtfamily.org/java/Applications/WingGeom/WingGeometry.html
 
 Feel free to contact me if you have any problems or questions about this program.
 

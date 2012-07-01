@@ -1,6 +1,6 @@
 /*
 *  WingGeom  -- A Java Application that calculates wing geometry parameters.
-*  Copyright (C) 1998-2011, Joseph A. Huwaldt
+*  Copyright (C) 1998-2012, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -58,6 +58,7 @@ import jahuwaldt.swing.QuitListener;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.SplashScreen;
 import jahuwaldt.util.BrowserHelp;
+import jahuwaldt.util.GeneralFormat;
 import jahuwaldt.io.FileUtils;
 import jahuwaldt.io.JarUtils;
 import jahuwaldt.js.ParamTools.*;
@@ -71,7 +72,7 @@ import jahuwaldt.js.pmethods.winggeom.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date: January 10, 1998
-*  @version  September 11, 2011
+*  @version  June 30, 2012
 **/
 public class WingGeom extends MDIApplication {
 	private static final short	WIN_WIDTH = 640;					//	Application frame width & height.
@@ -402,7 +403,7 @@ public class WingGeom extends MDIApplication {
 			
 			//  Create a standard set of credits if we didn't find the text file.
 			text = "<html><body><b>Author:</b><br>Joseph A. Huwaldt<br>";
-			text += "<a href=\"mailto:jbhuw@me.com\">jbhuw@me.com</a><br>";
+			text += "<a href=\"mailto:jhuwaldt@me.com\">jhuwaldt@me.com</a><br>";
 			text += "<P ALIGN=CENTER><BR>" + getResourceBundle().getString("appName") + " comes with ABSOLUTELY NO WARRANTY;";
 			text += "</body></html>";
 		}
@@ -555,6 +556,8 @@ public class WingGeom extends MDIApplication {
 		*  Initialize all the parameter objects used by this program.
 		**/
 		private void initParams() throws Exception {
+			GeneralFormat   nf = new GeneralFormat();
+		
 			Unit[] areaUnits = {	NonSI.SQUARE_FOOT,
 									NonSI.SQUARE_INCH,
 									SI.SQUARE_METRE,
@@ -583,6 +586,8 @@ public class WingGeom extends MDIApplication {
 			inputs.verifierMethod = new bVerifier();
 			//	Create the parameter object (automatically stored in _pdb through inputs.theDatabase).
 			AutoParam aParam = new AutoParam( inputs );
+			//	Add a number formatter for this parameter.
+			aParam.setNumberFormat(nf);
 			//	Add help information for this parameter.
 			aParam.setHelp(helpIconURL, getHelp("bw.html"));
 			//	Add calculation methods.
@@ -599,6 +604,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = null;
 			inputs.verifierMethod = new ARVerifier();
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("ARw.html"));
 			aParam.addMethod( new ARfn_b_S("bw", "Sw") );
 			aParam.addMethod( new ARfn_b_Cr_Ct("bw", "Crw", "Ctw") );
@@ -613,6 +619,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = areaUnits;
 			inputs.verifierMethod = new SVerifier();
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("Sw.html"));
 			aParam.addMethod( new Sfn_b_AR("bw", "ARw") );
 			aParam.addMethod( new Sfn_b_Cr_Ct("bw", "Crw", "Ctw") );
@@ -625,6 +632,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = lengthUnits;
 			inputs.verifierMethod = new ChordVerifier();
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("Crw.html"));
 			aParam.addMethod( new Crfn_S_b_Ct("Sw", "bw", "Ctw") );
 			aParam.addMethod( new Crfn_taper_Ct("taperw", "Ctw") );
@@ -639,6 +647,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = lengthUnits;
 			inputs.verifierMethod = new ChordVerifier();
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("Ctw.html"));
 			aParam.addMethod( new Ctfn_S_b_Cr("Sw", "bw", "Crw") );
 			aParam.addMethod( new Ctfn_taper_Cr("taperw", "Crw") );
@@ -651,6 +660,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = null;
 			inputs.verifierMethod = new taperVerifier();
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("taperw.html"));
 			aParam.addMethod( new taperfn_Cr_Ct("Crw", "Ctw") );
 			aParam.addMethod( new taperfn_Cr_Cbar("Crw", "MACw") );
@@ -667,6 +677,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = lengthUnits;
 			inputs.verifierMethod = new ChordVerifier();
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("Cbarw.html"));
 			aParam.addMethod( new Cbarfn_Cr_taper("Crw", "taperw") );
 			
@@ -679,6 +690,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = null;
 			inputs.verifierMethod = new EtaMACVerifier();
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("etaMACw.html"));
 			aParam.addMethod( new etaMACfn_taper("taperw") );
 			aParam.addMethod( new etaMACfn_yMAC_b("yMACw", "bw") );
@@ -692,6 +704,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = lengthUnits;
 			inputs.verifierMethod = new yMACVerifier();
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("yMACw.html"));
 			aParam.addMethod( new yMACfn_etaMAC_b("EtaMACw", "bw") );
 			aParam.addMethod( new yMACfn_xMAC_sweepLE("xMACw", "SweepLEw") );
@@ -705,6 +718,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = lengthUnits;
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("xMACw.html"));
 			aParam.addMethod( new xMACfn_yMAC_sweepLE("yMACw", "SweepLEw") );
 			aParam.addMethod( new xMACfn_xMAC4_Cbar("xMAC4w", "MACw") );
@@ -717,6 +731,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = lengthUnits;
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("xMAC4w.html"));
 			aParam.addMethod( new xMAC4fn_xMAC_Cbar("xMACw", "MACw") );
 			
@@ -729,6 +744,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = angularUnits;
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("sweepLEw.html"));
 			aParam.addMethod( new sweepLEfn_sweep4_AR_taper("Sweep1/4cw", "ARw", "taperw") );
 			aParam.addMethod( new sweepLEfn_sweepTE_AR_taper("SweepTEw", "ARw", "taperw") );
@@ -743,6 +759,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = angularUnits;
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("sweep4w.html"));
 			aParam.addMethod( new sweep4fn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw") );
 
@@ -755,6 +772,7 @@ public class WingGeom extends MDIApplication {
 			inputs.availUnits = angularUnits;
 			inputs.verifierMethod = null;
 			aParam = new AutoParam( inputs );
+			aParam.setNumberFormat(nf);
 			aParam.setHelp(helpIconURL, getHelp("sweepTEw.html"));
 			aParam.addMethod( new sweepTEfn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw") );
 

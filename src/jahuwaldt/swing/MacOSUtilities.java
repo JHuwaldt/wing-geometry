@@ -24,13 +24,13 @@ import net.roydesign.mac.MRJAdapter;
 *  A set of utilities that are used by my programs when running
 *  under MacOS only.  These static methods provide Mac specific functionality
 *  but all the methods in it can be called safely from any platform.  On non-Mac systems,
-*  the wost that will happen when calling these methods is nothing and sometimes appropriate
+*  the worst that will happen when calling these methods is nothing and sometimes appropriate
 *  non-Mac behavior is provided.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 3, 2000
-*  @version  April 24, 2009
+*  @version  September 16, 2012
 **/
 public class MacOSUtilities {
 
@@ -106,7 +106,7 @@ public class MacOSUtilities {
 	*  @throws FileNotFoundException if the specified resource file could not be found.
 	**/
 	public static File getResource(String resourceName, String defaultAppName) throws FileNotFoundException {
-		File file = null;
+		File file;
 		
 		if (isMacOSX()) {
 			//	Ask MacOS X to locate the resource for us.
@@ -120,7 +120,7 @@ public class MacOSUtilities {
 			int idx = userDir.lastIndexOf(sep);
 			if (idx < 1)	idx = userDir.length();
 			userDir = userDir.substring(0, idx);
-			StringBuffer path = new StringBuffer(userDir);
+			StringBuilder path = new StringBuilder(userDir);
 			path.append(sep);
 			path.append("Resources");
 			path.append(sep);
@@ -137,7 +137,7 @@ public class MacOSUtilities {
 			
 				//	Try looking in a MacOS X style application bundle in current (working) directory.
 				String sep = System.getProperty("file.separator");
-				StringBuffer path = new StringBuffer(defaultAppName);
+				StringBuilder path = new StringBuilder(defaultAppName);
 				path.append(".app");
 				path.append(sep);
 				path.append("Contents");
@@ -189,7 +189,7 @@ public class MacOSUtilities {
 	**/
 	public static File getResource(String resourceName, String subDirName, String defaultAppName)
 															throws FileNotFoundException {
-		File file = null;
+		File file;
 		
 		if (isMacOSX()) {
 			//	Ask MacOS X to locate the resource for us.
@@ -203,7 +203,7 @@ public class MacOSUtilities {
 			int idx = userDir.lastIndexOf(sep);
 			if (idx < 1)	idx = userDir.length();
 			userDir = userDir.substring(0, idx);
-			StringBuffer path = new StringBuffer(userDir);
+			StringBuilder path = new StringBuilder(userDir);
 			path.append(sep);
 			path.append("Resources");
 			path.append(sep);
@@ -262,7 +262,7 @@ public class MacOSUtilities {
 	/**
 	*  Method that returns a File reference to a preference file for this application.
 	*  Preferences are stored in different locations on the MacOS than for other OS's.
-	*  This method trys to take that into account.
+	*  This method tries to take that into account.
 	*
 	*  @param  prefix  The name of the preference file to use (".properties" will be appended automatically).
 	*  @return A File reference to the properties file in the appropriate location.

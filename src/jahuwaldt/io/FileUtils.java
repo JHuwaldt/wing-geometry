@@ -16,6 +16,8 @@ package jahuwaldt.io;
 
 import java.io.*;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -24,9 +26,63 @@ import java.nio.ByteBuffer;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt	Date: November 27, 2009
-*  @version February 11, 2010
+*  @version October 2, 2011
 **/
 public class FileUtils {
+	
+	/**
+	 * Return the file name of the specified file without the extension.
+	 * 
+	 * @param file  The file to have the name without extension returned.
+	 * @return The name of the specified file without the extension (if there is one).
+	 */
+	public static String getFileNameWithoutExtension(File file) {
+		String name = file.getName();
+		return getFileNameWithoutExtension(name);
+	}
+	
+	/**
+	 * Return the file name of the specified file without the extension.
+	 * 
+	 * @param name  The file name to have the name without extension returned.
+	 * @return The name of the specified file without the extension (if there is one).
+	 */
+	public static String getFileNameWithoutExtension(String name) {
+		int index = name.lastIndexOf('.');
+		if (index > 0 && index <= name.length() - 2 ) {
+			name = name.substring(0, index);
+		}  
+		return name;
+	}
+	
+	/**
+	* Return the extension portion of the file's name.  The
+	* extension will always be returned in lower case.
+	* 
+	* @param file  The file for which the extension is to be returned.
+	* @return The extension portion of the file's name or <code>null</code>
+	* 			if there is no extension.
+	**/
+	public static String getExtension( File file ) {
+		return getExtension(file.getName());
+	}
+	
+	/**
+	* Return the extension portion of the file's name.  The
+	* extension will always be returned in lower case.
+	* 
+	* @param name  The name of the file, including the extension.
+	* @return The extension portion of the file's name or <code>null</code>
+	* 			if there is no extension.
+	**/
+	public static String getExtension( String name ) {
+		if ( name != null ) {
+			int i = name.lastIndexOf( '.' );
+			if ( i > 0 && i < name.length() - 1 ) 
+				return name.substring( i + 1 ).toLowerCase();
+		}
+		return null;
+	}
 
 	/**
 	*  Copy a file from the source to the destination locations.
@@ -69,7 +125,7 @@ public class FileUtils {
 	
 	/**
 	*  Attempt to rename a file from the source File location to the destination File location.
-	*  If the standard atmoic rename fails, this method falls back on copying the file which
+	*  If the standard atomic rename fails, this method falls back on copying the file which
 	*  is dangerous as it is not atomic. The fall back will not work if the source or 
 	*  destination is a directory and an exception is thrown in that case.
 	*
@@ -82,7 +138,7 @@ public class FileUtils {
 		if (!src.exists())
 			throw new FileNotFoundException("\"" + src.getPath() + "\" not found.");
 		
-		//	If the source and destimation are the same, no rename is required.
+		//	If the source and destination are the same, no rename is required.
 		if (sameFile(src,dst))	return;
 		
 		//	Make sure we can write to the destination location.
@@ -124,6 +180,88 @@ public class FileUtils {
 		}
 	}
 	
+	
+	/**
+	 * Returns a list of String objects each of which represents a line in the specified file.
+	 * 
+	 * @param file  The file to be read in.
+	 * @return A list of String objects, one for each line in the specified file.
+	 */
+	public static List<String> readlines(File file) throws IOException {
+		FileInputStream instream = new FileInputStream(file);
+		return readlines(instream);
+	}
+	
+	/**
+	 * Returns a list of String objects each of which represents a line in the specified
+	 * input stream.
+	 * 
+	 * @param instream  The input stream to be read in.
+	 * @return A list of String objects, one for each line in the specified input stream.
+	 */
+	public static List<String> readlines(InputStream instream) throws IOException {
+		List<String> output = new ArrayList<String>();
+		
+		BufferedReader reader=null;
+		try {
+			reader = new BufferedReader(new InputStreamReader(instream));
+			String aLine;
+			do {
+				aLine = reader.readLine();
+				if (aLine != null)
+					output.add(aLine);
+
+			} while (aLine != null);
+			
+		} finally {
+			reader.close();
+		}
+		
+		return output;
+	}
+	
+	/**
+	 * Write out a list of String objects which represent a line to the specified output stream.
+	 * A line ending character is appended to each line.
+	 * 
+	 * @param outFile The output file to be written to.
+	 * @param lines  The list of String objects to be written out.
+	 * @throws IOException if there is any problem writing to the output file.
+	 */
+	public static void writelines(File outFile, List<String> lines) throws IOException {
+		FileOutputStream outstream = new FileOutputStream(outFile);
+		try {
+			writelines(outstream, lines);
+		} finally {
+			outstream.close();
+		}
+	}
+	
+	/**
+	 * Write out a list of String objects which represent a line to the specified output stream.
+	 * A line ending character is appended to each line.
+	 * 
+	 * @param outstream The output stream to be written to.
+	 * @param lines  The list of String objects to be written out.
+	 * @throws IOException if there is any problem writing to the output stream.
+	 */
+	public static void writelines(OutputStream outstream, List<String> lines) throws IOException {
+		BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(outstream));
+		
+		try {
+			
+			//	Write out the lines to the output file.
+			int size = lines.size();
+			for (int i=0; i < size; ++i) {
+				writer.write(lines.get(i));
+				writer.newLine();
+			}
+			
+		} finally {
+			writer.close();
+		}
+		
+	}
 	
 	/**
 	*  Returns a buffer that contains the contents of the specified file.

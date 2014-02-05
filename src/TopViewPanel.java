@@ -1,30 +1,29 @@
 /*
-*  TopViewPanel  -- A panel that draws a 2D view (planform) of the wing geometry.
-*
-*  Copyright (C) 2006-2009, Joseph A. Huwaldt
-*
-*  This program is free software; you can redistribute it and/or
-*  modify it under the terms of the GNU General Public License
-*  as published by the Free Software Foundation; either version 2
-*  of the License, or (at your option) any later version.
-*  
-*  This program is distributed in the hope that it will be useful,
-*  but WITHOUT ANY WARRANTY; without even the implied warranty of
-*  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-*  GNU General Public License for more details.
-*
-*  You should have received a copy of the GNU General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/gpl.html
-*/
+ *  TopViewPanel  -- A panel that draws a 2D view (planform) of the wing geometry.
+ *
+ *  Copyright (C) 2006-2014, Joseph A. Huwaldt
+ *
+ *  This program is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU General Public License
+ *  as published by the Free Software Foundation; either version 2
+ *  of the License, or (at your option) any later version.
+ *  
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/gpl.html
+ */
 
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.GeneralPath;
 import java.awt.geom.Line2D;
-import java.awt.geom.Rectangle2D;
 import javax.swing.JPanel;
 import java.util.Observable;
 import java.util.Observer;
@@ -36,13 +35,13 @@ import jahuwaldt.tools.math.MathTools;
 
 
 /**
-*  A panel component that draws a top view of the wing geometry.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt  </p>
-*
-*  @author  Joseph A. Huwaldt   Date:  January 15, 2006
-*  @version April 24, 2009
-**/
+ * A panel component that draws a top view of the wing geometry.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: January 15, 2006
+ * @version February 4, 2014
+ */
 public class TopViewPanel extends JPanel implements Observer {
 
 	//  Default values for the key parameters.
@@ -226,6 +225,7 @@ public class TopViewPanel extends JPanel implements Observer {
 	/**
 	*  Called automatically by Swing system to paint this component.
 	**/
+    @Override
 	public void paintComponent( Graphics gc ) {
 
 		// Paint the background
@@ -365,13 +365,13 @@ public class TopViewPanel extends JPanel implements Observer {
 
         int w = size.width;
         int h = size.height;
-        String scale = "Scale = 1/" + getScale();
+        String drawScale = "Scale = 1/" + getScale();
 
         FontMetrics metrics = g2.getFontMetrics();
-        int width = metrics.stringWidth( scale );
+        int width = metrics.stringWidth( drawScale );
         int height = metrics.getHeight();
         
-        g2.drawString( scale, w - 20 - width, 20 + height/2 );
+        g2.drawString( drawScale, w - 20 - width, 20 + height/2 );
 
     }
 
@@ -461,16 +461,16 @@ public class TopViewPanel extends JPanel implements Observer {
 		return getSpanLength()/2;
 	}
 	
-	/**
-	*  Called automatically by the Observable notification system when one
-	*  of the parameters this object is dependent on has changed.
-	*
-	*  @param  o    The object being observed (this object)
-	*  @param  arg  The object that this one depends on that has changed.
-	**/
-	public void update( Observable o, Object arg ) {
-		this.repaint();
-	}
-	
+    /**
+     * Called automatically by the Observable notification system when one of the
+     * parameters this object is dependent on has changed.
+     *
+     * @param o The object being observed (this object)
+     * @param arg The object that this one depends on that has changed.
+     */
+    @Override
+    public void update(Observable o, Object arg) {
+        this.repaint();
+    }
 }
 

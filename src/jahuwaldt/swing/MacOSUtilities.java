@@ -1,37 +1,36 @@
 /**
-*   Please feel free to use any fragment of the code in this file that you need
-*   in your own work. As far as I am concerned, it's in the public domain. No
-*   permission is necessary or required. Credit is always appreciated if you
-*   use a large chunk or base a significant product on one of my examples,
-*   but that's not required either.
-*
-*   This code is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-*
-*      --- Joseph A. Huwaldt
-**/
+ * Please feel free to use any fragment of the code in this file that you need in your own
+ * work. As far as I am concerned, it's in the public domain. No permission is necessary
+ * or required. Credit is always appreciated if you use a large chunk or base a
+ * significant product on one of my examples, but that's not required either.
+ * 
+ * This code is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ * PURPOSE.
+ * 
+ * --- Joseph A. Huwaldt
+ */
 package jahuwaldt.swing;
 
 import java.io.*;
-import java.awt.Toolkit;
 import javax.swing.JFrame;
+import javax.swing.JRootPane;
 
 import net.roydesign.mac.MRJAdapter;
 
 
 /**
-*  A set of utilities that are used by my programs when running
-*  under MacOS only.  These static methods provide Mac specific functionality
-*  but all the methods in it can be called safely from any platform.  On non-Mac systems,
-*  the worst that will happen when calling these methods is nothing and sometimes appropriate
-*  non-Mac behavior is provided.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt   </p>
-*
-*  @author   Joseph A. Huwaldt   Date:  September 3, 2000
-*  @version  September 16, 2012
-**/
+ * A set of utilities that are used by my programs when running under MacOS only. These
+ * static methods provide Mac specific functionality but all the methods in it can be
+ * called safely from any platform. On non-Mac systems, the worst that will happen when
+ * calling these methods is nothing and sometimes appropriate non-Mac behavior is
+ * provided.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: September 3, 2000
+ * @version February 4, 2014
+ */
 public class MacOSUtilities {
 
 	private static final boolean kIsMacOS = System.getProperty("mrj.version") != null;
@@ -285,6 +284,66 @@ public class MacOSUtilities {
 		
 		return file;
 	}
-	
-	
+
+    /**
+     * Sets the "Window.documentModified" client property on the frame's root pane to the
+     * value indicated. On a Mac, the modified-document mark is standardized as a black
+     * dot in the center of the red close button on the title bar. The proxy icon, if
+     * present, is also dimmed if <code>modified</code> is set to true.
+     *
+     * @param window The JFrame to have the modified mark set on.
+     * @param modified Set to true to indicate that the document represented by frame is
+     * modified. Set to false to indicate that it has not been modified since it was last
+     * created, read in, or saved.
+     */
+    public static void setModifiedMark(JFrame window, boolean modified) {
+        JRootPane root = window.getRootPane();
+        root.putClientProperty("Window.documentModified", modified);
+    }
+    
+    /**
+     * Return the state of the "Window.documentModified" client property for the specified
+     * frame.  On a Mac, the modified-document mark is standardized as a black
+     * dot in the center of the red close button on the title bar.  It is used to indicate
+     * that a document has been modified.
+     * 
+     * @param frame  The frame to have the document modified client property read from.
+     */
+    public static Boolean isMarkedModified(JFrame window) {
+        JRootPane root = window.getRootPane();
+        Object prop = root.getClientProperty("Window.documentModified");
+        if (prop != null && prop instanceof Boolean) {
+            return (Boolean)prop;
+        }
+        return Boolean.FALSE;
+    }
+
+    /**
+     * Set's the title bar proxy icon. On a Mac, document windows have a proxy icon to the
+     * left of the title text. Users can click and drag the icon to other windows or
+     * right-click/command-click to get a path to the document.
+     *
+     * @param window The JFrame to have a proxy icon added to the title bar.
+     * @param file The file who's icon should be added to the title bar. The Mac
+     * automatically finds the correct icon for the file or folder.
+     */
+    public static void setProxyIcon(JFrame window, File file) {
+        JRootPane root = window.getRootPane();
+        root.putClientProperty("Window.documentFile", file);
+    }
+    
+    /**
+     * Return the contents of the "Window.documentFile" client property (which can
+     * return null).  On a Mac, document windows have a proxy icon to the
+     * left of the title text. Users can click and drag the icon to other windows or
+     * right-click/command-click to get a path to the document.  The file who's icon
+     * is used as the proxy icon, is retrieved from a frame with this method.
+     * 
+     * @param window The JFrame to have the proxy icon file retrieved.
+     * @return The file who's icon is used as the proxy icon or null if there is none.
+     */
+    public static File getProxyIcon(JFrame window) {
+        JRootPane root = window.getRootPane();
+        return (File)root.getClientProperty("Window.documentFile");
+    }
 }

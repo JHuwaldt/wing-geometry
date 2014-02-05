@@ -38,7 +38,7 @@ import java.util.Calendar;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 16, 2000
-*  @version  November 3, 2012
+*  @version  January 25, 2014
 **/
 public class AppUtilities {
 
@@ -51,7 +51,7 @@ public class AppUtilities {
 	
 	
 	/**
-	*  Prevent anyone from instantiating this utiltity class.
+	*  Prevent anyone from instantiating this utility class.
 	**/
 	private AppUtilities() {}
 	
@@ -107,8 +107,8 @@ public class AppUtilities {
         String trace = tracer.toString();
         JPanel view = new JPanel(new BorderLayout());
         if (message != null)
-            view.add("North", new JLabel(message));
-        view.add("Center", new JScrollPane(new JTextArea(trace, 10, 40)));
+            view.add(new JLabel(message), BorderLayout.NORTH);
+        view.add(new JScrollPane(new JTextArea(trace, 10, 40)), BorderLayout.CENTER);
         JOptionPane.showMessageDialog(parent, view, title, 0);
     }
 
@@ -238,9 +238,9 @@ public class AppUtilities {
 	*  Fills in the GridBagConstraints record for a given component
 	*  with input items.
 	*
-	*  @param  gx  Grid (cell) index for this compenent in the x direction
+	*  @param  gx  Grid (cell) index for this component in the x direction
 	*                 (1 == 2nd column).
-	*  @param  gy  Grid (cell) index for this compenent in the y direction
+	*  @param  gy  Grid (cell) index for this component in the y direction
 	*                 (3 == 4th row).
 	*  @param  gw  The number of cells this component spans in width.
 	*  @param  gh  The number of cells this component spans in height.
@@ -328,7 +328,7 @@ public class AppUtilities {
 	
 	
 	/**
-     * Returns the specified component's toplevel <code>Frame</code>.
+     * Returns the specified component's top-level <code>Frame</code>.
      * 
      * @param parentComponent the <code>Component</code> to check for a 
      *		<code>Frame</code>
@@ -353,9 +353,9 @@ public class AppUtilities {
 	*  @param  url      A URL to the image to be loaded as a cursor.
 	*  @param  hsx  The x-coordinate of the point on the image that represents the cursor hot spot.
 	*  @param  hsy  The y coordinate of the point on the image that represents the cursor hot spot.
-	*  @param  name     The name to assign to this cursor for Java Accessability.
+	*  @param  name     The name to assign to this cursor for Java Accessibility.
 	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
-	*  @return The custom cursor generated from the specified image.  If any error occures
+	*  @return The custom cursor generated from the specified image.  If any error occurs
 	*          <code>null</code> will be returned.
 	**/
 	public static Cursor getImageCursor(URL url, int hsx, int hsy, String name, ImageObserver observer) {
@@ -372,9 +372,9 @@ public class AppUtilities {
 	*  @param  path     The path to the image to be loaded as a cursor.
 	*  @param  hsx  The x-coordinate of the point on the image that represents the cursor hot spot.
 	*  @param  hsy  The y coordinate of the point on the image that represents the cursor hot spot.
-	*  @param  name     The name to assign to this cursor for Java Accessability.
+	*  @param  name     The name to assign to this cursor for Java Accessibility.
 	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
-	*  @return The custom cursor generated from the specified image.  If any error occures
+	*  @return The custom cursor generated from the specified image.  If any error occurs
 	*          <code>null</code> will be returned.
 	**/
 	public static Cursor getImageCursor(String path, int hsx, int hsy, String name, ImageObserver observer) {
@@ -390,9 +390,9 @@ public class AppUtilities {
 	*  @param  img      The image to be loaded as a cursor.
 	*  @param  hsx  The x-coordinate of the point on the image that represents the cursor hot spot.
 	*  @param  hsy  The y coordinate of the point on the image that represents the cursor hot spot.
-	*  @param  name     The name to assign to this cursor for Java Accessability.
+	*  @param  name     The name to assign to this cursor for Java Accessibility.
 	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
-	*  @return The custom cursor generated from the specified image.  If any error occures
+	*  @return The custom cursor generated from the specified image.  If any error occurs
 	*          <code>null</code> will be returned.
 	**/
 	public static Cursor makeImageCursor(Image img, int hsx, int hsy, String name, ImageObserver observer) {
@@ -466,7 +466,7 @@ public class AppUtilities {
 	 *  @param  name      Name of the menu to create.
 	 *  @param  menuDesc  List of String arrays that describes each of the menu items
 	 *          that will be built into this menu.  For each String array, item 0 is the menu item
-	 *          text string.  If this is <code>null</code>, a menu seperator will be placed in
+	 *          text string.  If this is <code>null</code>, a menu separator will be placed in
 	 *          the menu at this location.  Item 1 is the accelerator key for the menu.
 	 *          Item 2 is the name of the method in "parent" that will handle the user
 	 *          choosing this menu item. If this is <code>null</code>, the menu item will be shown as disabled.
@@ -838,8 +838,8 @@ public class AppUtilities {
 	*
 	*  @param  target     The object which contains the specified method.
 	*  @param  methodStr  The name of the method to be called in the target object.
-	*                     This method must be contained in target, must be publically
-	*                     accessable and must accept an ActionEvent object as the
+	*                     This method must be contained in target, must be publicly
+	*                     accessible and must accept an ActionEvent object as the
 	*                     only parameter.
 	*  @return An ActionListener that will call the specified method in the specified
 	*          target object and pass to it an ActionEvent object.
@@ -960,12 +960,13 @@ public class AppUtilities {
 		FileDialog fd = new FileDialog( frame, message, mode );
         fd.addNotify();
 		
-		if ( directory != null ) {
+		if ( directory != null && (isWindows() || isMacOS()) && !directory.equals("") ) {
 			// Prompt the user with the existing directory path.
             File dirFile = new File(directory);
             if (!dirFile.isDirectory())
                 directory = dirFile.getParent();
-			fd.setDirectory( directory );
+            if (new File(directory).exists())
+                fd.setDirectory( directory );
         }
         
 		if ( name != null)

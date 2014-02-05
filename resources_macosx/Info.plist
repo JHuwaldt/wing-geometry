@@ -19,17 +19,17 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.5.2</string>
+	<string>1.6.0</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleVersion</key>
-	<string>1.5.2</string>
+	<string>1.6.0</string>
 	<key>Java</key>
 	<dict>
 		<key>ClassPath</key>
 		<string>$JAVAROOT/@PROJECTNAMEASIDENTIFIER@.jar</string>
 		<key>JVMVersion</key>
-		<string>1.5+</string>
+		<string>1.6+</string>
 		<key>MainClass</key>
 		<string>WingGeom</string>
 		<key>Properties</key>

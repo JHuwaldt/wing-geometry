@@ -1,7 +1,7 @@
 README for:  Wing Geometry
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.5.2
-Date:  June 30, 2012
+Version:  1.6.0
+Date:  February 4, 2014
 Web site:  http://thehuwaldtfamily.org/java/Applications/WingGeom/WingGeometry.html
 
 
@@ -36,6 +36,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version 1.6.0     04-FEB-2014
+This update adds support for saving wing geometry parameters to a file and reading them back in.  This allows the user to save off a set of inputs and recall them at a later time.  This version now requires Java 1.6 or later.
+
 Version 1.5.2     30-JUN-2012
 Fixes a bug that prevented the user from entering numbers that start with a minus sign or a decimal point.
 

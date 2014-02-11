@@ -29,7 +29,7 @@ import net.roydesign.mac.MRJAdapter;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2000
- * @version February 4, 2014
+ * @version February 11, 2014
  */
 public class MacOSUtilities {
 
@@ -307,7 +307,7 @@ public class MacOSUtilities {
      * dot in the center of the red close button on the title bar.  It is used to indicate
      * that a document has been modified.
      * 
-     * @param frame  The frame to have the document modified client property read from.
+     * @param window  The frame to have the document modified client property read from.
      */
     public static Boolean isMarkedModified(JFrame window) {
         JRootPane root = window.getRootPane();

@@ -33,6 +33,7 @@ import java.io.StringWriter;
 import java.io.IOException;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.net.URL;
 import java.net.MalformedURLException;
 import java.util.List;
@@ -86,7 +87,7 @@ import jahuwaldt.js.pmethods.winggeom.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: January 10, 1998
- * @version February 4, 2014
+ * @version March 9, 2014
  */
 public class WingGeom extends MDIApplication {
 	private static final short	WIN_WIDTH = 640;					//	Application frame width & height.
@@ -504,7 +505,7 @@ public class WingGeom extends MDIApplication {
 		
 			URL url = this.getClass().getResource( urlStr);
 			
-			InputStreamReader reader = new InputStreamReader( url.openStream() );
+			InputStreamReader reader = new InputStreamReader( url.openStream(), StandardCharsets.UTF_8 );
 			StringWriter writer = new StringWriter();
 			int character = reader.read();
 			while (character != -1) {

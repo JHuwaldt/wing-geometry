@@ -1,7 +1,7 @@
 README for:  Wing Geometry
-Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.6.0
-Date:  February 4, 2014
+Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
+Version:  1.6.1
+Date:  January 17, 2015
 Web site:  http://thehuwaldtfamily.org/java/Applications/WingGeom/WingGeometry.html
 
 
@@ -36,6 +36,13 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version 1.6.1     17-JAN-2015
+* Fixed a problem that could cause the program to freeze up at certain times, especially under Windows.
+* Fixed a bug that prevented the program from running properly on recent versions of MacOS X.
+* Improved message strings and corrected an error message that read incorrectly.
+* Changed the degree unit symbol to "deg".
+* Cleaned up formatting and improved code documentation.
+
 Version 1.6.0     04-FEB-2014
 This update adds support for saving wing geometry parameters to a file and reading them back in.  This allows the user to save off a set of inputs and recall them at a later time.  This version now requires Java 1.6 or later.
 
@@ -80,4 +87,4 @@ Feel free to contact me if you have any problems or questions about this program
 Ad astra,
 
 Joseph A. Huwaldt
-jhuwaldt@me.com
+jhuwaldt@mac.com

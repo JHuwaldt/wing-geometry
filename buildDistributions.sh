@@ -14,7 +14,8 @@ cp Licenses/*.* $DEST_DIR/Licenses/.
 cp dist/WingGeometry.jar $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 fold -s $DEST_DIR/README.txt > $DEST_DIR/tmp.txt
-mv $DEST_DIR/tmp.txt $DEST_DIR/README.txt
+unix2dos -n $DEST_DIR/tmp.txt $DEST_DIR/README.txt
+rm $DEST_DIR/tmp.txt
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -l -r $DEST_FILE_PFX $DEST_FILE_PFX
@@ -57,9 +58,9 @@ rm -rf $DEST_DIR &>/dev/null
 mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
-cp -r dist/WingGeometry.app $DEST_DIR/.
+cp -r dist/WingGeometry.app $DEST_DIR/Wing\ Geometry.app
 cp README.txt $DEST_DIR/.
-hdiutil create dist/WingGeometry_tmp.dmg -srcfolder $DEST_DIR -fs HFS+ -format UDRW -volname WingGeometry -ov 
+hdiutil create dist/WingGeometry_tmp.dmg -srcfolder $DEST_DIR -fs HFS+ -format UDRW -volname "Wing Geometry" -ov 
 # hdiutil convert dist/WingGeometry_tmp.dmg -format UDBZ -o dist/$DEST_FILE_PFX.dmg
 # rm dist/WingGeometry_tmp.dmg
 

@@ -104,23 +104,23 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * @version January 12, 2015
  */
 public class WingGeom extends MDIApplication {
-	private static final short	WIN_WIDTH = 640;    //	Application frame width & height.
-	private static final short	WIN_HEIGHT = 650;
-	
-	//  A count of how many windows have been opened.
-	private static int _windowCount = 0;
-	
-	/**
-	*  The resource bundle for this application.
-	*  The ResourceBundle below contains all of the strings used in this
-	*  application.  ResourceBundles are useful for localizing applications.
-	*  New localities can be added by adding additional properties files.
-	*/
-	private static final ResourceBundle _resBundle = ResourceBundle.getBundle("appStrings", java.util.Locale.getDefault());
-	
-	//	The base File for the help files used by this application.
-	private static File _helpBase;
-	
+    private static final short  WIN_WIDTH = 640;    //  Application frame width & height.
+    private static final short  WIN_HEIGHT = 650;
+    
+    //  A count of how many windows have been opened.
+    private static int _windowCount = 0;
+    
+    /**
+    *  The resource bundle for this application.
+    *  The ResourceBundle below contains all of the strings used in this
+    *  application.  ResourceBundles are useful for localizing applications.
+    *  New localities can be added by adding additional properties files.
+    */
+    private static final ResourceBundle _resBundle = ResourceBundle.getBundle("appStrings", java.util.Locale.getDefault());
+    
+    //  The base File for the help files used by this application.
+    private static File _helpBase;
+    
 
     //-----------------------------------------------------------------------------------
     /**
@@ -141,7 +141,7 @@ public class WingGeom extends MDIApplication {
                     // Set the system look and feel to hide that hideous Java LAF.
                     AppUtilities.setSystemLAF();
 
-                    //	Display splash screen at applications startup.
+                    //  Display splash screen at applications startup.
                     URL resource = WingGeom.class.getResource(_resBundle.getString("splashScreenImg"));
                     SplashScreen splash = new SplashScreen(resource, null, SplashScreen.ONE_SECOND * 4);
 
@@ -200,15 +200,15 @@ public class WingGeom extends MDIApplication {
     public WingGeom() throws Exception {
         super(_resBundle.getString("appName"));
 
-		//	Extract the help files from this application's JAR file into a temporary directory
-        //	so that they can be accessed by a web browser.
+        //  Extract the help files from this application's JAR file into a temporary directory
+        //  so that they can be accessed by a web browser.
         _helpBase = extractHelpFiles();
 
-        //	Create a quit listener that deletes our help files which have been saved off.
+        //  Create a quit listener that deletes our help files which have been saved off.
         this.addQuitListener(new QuitListener() {
             @Override
             public boolean quit() {
-                //	Delete the temporary directory created earlier.
+                //  Delete the temporary directory created earlier.
                 FileUtils.deleteDirectory(_helpBase);
                 return false;
             }
@@ -217,7 +217,7 @@ public class WingGeom extends MDIApplication {
         //  Create the menu bar.
         JMenuBar menuBar = createMenuBar(false);
 
-		// Add the menu bar to this application.
+        // Add the menu bar to this application.
         //  Cause the application to stay open when the last window is closed under MacOS.
         //  When the last window is closed, a menu bar will remain for the application with no
         //  window open.  This is standard MacOS behavior and will do nothing on other platforms.
@@ -237,13 +237,13 @@ public class WingGeom extends MDIApplication {
      */
     private File extractHelpFiles() throws Exception {
 
-        //	Get a reference to the JAR file that this program is running from.
+        //  Get a reference to the JAR file that this program is running from.
         URL jarURL = this.getClass().getProtectionDomain().getCodeSource().getLocation();
 
-        //	Create a temporary directory.
+        //  Create a temporary directory.
         File tmpDir = FileUtils.createTempDirectory("WingGeom");
 
-        //	Extract the help directory from inside the JAR into the temporary directory.
+        //  Extract the help directory from inside the JAR into the temporary directory.
         InputStream is = jarURL.openStream();
         JarUtils.extractJar(is, tmpDir, new JarEntry("help"));
         is.close();
@@ -412,7 +412,7 @@ public class WingGeom extends MDIApplication {
         row[1] = _resBundle.getString("openItemKey");
         row[2] = "handleOpen";
         menuStrings.add(row);
-        menuStrings.add(new String[3]);	//	Blank line
+        menuStrings.add(new String[3]); //  Blank line
         row = new String[3];
         row[0] = _resBundle.getString("closeItemText");
         row[1] = _resBundle.getString("closeItemKey");
@@ -457,7 +457,7 @@ public class WingGeom extends MDIApplication {
         row[1] = null;
         row[2] = null;
         menuStrings.add(row);
-        menuStrings.add(new String[3]);	//	Blank line.
+        menuStrings.add(new String[3]); //  Blank line.
         row = new String[3];
         row[0] = _resBundle.getString("cutItemText");
         row[1] = _resBundle.getString("cutItemKey");
@@ -482,16 +482,16 @@ public class WingGeom extends MDIApplication {
             menuBar.add(menu);
         }
 
-        //	Create an about menu item.
+        //  Create an about menu item.
         AboutJMenuItem about = createAboutMenuItem();
 
-        //	Create a "Help" menu for non-MacOS platforms.
+        //  Create a "Help" menu for non-MacOS platforms.
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
-            //	Create Help menu.
+            //  Create Help menu.
             menu = new JMenu(_resBundle.getString("helpMenuText"));
             menuBar.add(menu);
 
-            //	Add the "About" item to the Help menu.
+            //  Add the "About" item to the Help menu.
             menu.add(about);
         }
 
@@ -617,10 +617,10 @@ public class WingGeom extends MDIApplication {
             JMenuBar menuBar = createMenuBar(true);
             setJMenuBar(menuBar);
 
-            //	Initialize the parameters used in this program.
+            //  Initialize the parameters used in this program.
             initParams();
 
-            //	Display input boxes for all the parameters in this window.
+            //  Display input boxes for all the parameters in this window.
             int i = 0;
             List<String> pLabels = new ArrayList();
             pLabels.add("bw");
@@ -638,7 +638,7 @@ public class WingGeom extends MDIApplication {
             pLabels.add("xMACw");
             pLabels.add("xMAC4w");
 
-            //	Layout the content of the frame.
+            //  Layout the content of the frame.
             Container cp = this.getContentPane();
             cp.setLayout(new BorderLayout());
 
@@ -648,7 +648,7 @@ public class WingGeom extends MDIApplication {
                     MessageFormat.format(_resBundle.getString("infoRgnLabel2Msg"), _resBundle.getString("appAuthor")),
                     _resBundle.getString("appModDate")), BorderLayout.NORTH);
 
-            //	Add the input parameters to be displayed to the window.
+            //  Add the input parameters to be displayed to the window.
             cp.add(new ParamDBInputPanel(_pdb, pLabels, 3, _resBundle, null), BorderLayout.CENTER);
 
             //  Create and link the geometry generator to the appropriate parameters.
@@ -681,7 +681,7 @@ public class WingGeom extends MDIApplication {
                 }
             });
 
-            //	Create a quit listener that asks the user to save any unsaved data.
+            //  Create a quit listener that asks the user to save any unsaved data.
             addQuitListener(new QuitListener() {
                 @Override
                 public boolean quit() {
@@ -773,7 +773,7 @@ public class WingGeom extends MDIApplication {
 
             infoRgnPanel.add(infoPanel3, BorderLayout.WEST);
 
-            //	Place Clear button.
+            //  Place Clear button.
             JButton clearAllButton = new JButton(_resBundle.getString("clearAllBtnStr"));
             clearAllButton.addActionListener(new ActionListener() {
                 @Override
@@ -807,35 +807,35 @@ public class WingGeom extends MDIApplication {
                 SI.CENTIMETER};
             Unit[] angularUnits = {NonSI.DEGREE_ANGLE, SI.RADIAN};
 
-            //	Get reference to the Help button image.
+            //  Get reference to the Help button image.
             URL helpIconURL = getResource("helpIconImg");
 
-            //	Create an object to contain the inputs we are using.
+            //  Create an object to contain the inputs we are using.
             AutoParamInputs inputs = new AutoParamInputs();
             inputs.theDatabase = _pdb;
 
-            //	bw parameter
-            //	Fill in the inputs data structure.
+            //  bw parameter
+            //  Fill in the inputs data structure.
             inputs.label = "bw";
             inputs.desc = _resBundle.getString("bwToolTip");
             inputs.symbolURL = getResource("bwLabelImg");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
             inputs.verifierMethod = new bVerifier();
-            //	Create the parameter object (automatically stored in _pdb through inputs.theDatabase).
+            //  Create the parameter object (automatically stored in _pdb through inputs.theDatabase).
             AutoParam aParam = new AutoParam(inputs);
-            //	Add a number formatter for this parameter.
+            //  Add a number formatter for this parameter.
             aParam.setNumberFormat(nf);
-            //	Add help information for this parameter.
+            //  Add help information for this parameter.
             aParam.setHelp(helpIconURL, getHelp("bw.html"));
-            //	Add calculation methods.
+            //  Add calculation methods.
             aParam.addMethod(new bfn_S_AR("Sw", "ARw"));
             aParam.addMethod(new bfn_S_Cr_Ct("Sw", "Crw", "Ctw"));
             aParam.addMethod(new bfn_AR_Cr_Ct("ARw", "Crw", "Ctw"));
             aParam.addMethod(new bfn_yMAC_etaMAC("yMACw", "EtaMACw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	ARw parameter
+            //  ARw parameter
             inputs.label = "ARw";
             inputs.desc = _resBundle.getString("ARwToolTip");
             inputs.symbolURL = getResource("ARLabelImg");
@@ -851,7 +851,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new ARfn_sweepLE_sweepTE_taper("SweepLEw", "SweepTEw", "taperw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	Sw parameter
+            //  Sw parameter
             inputs.label = "Sw";
             inputs.desc = _resBundle.getString("SwToolTip");
             inputs.symbolURL = getResource("SwLabelImg");
@@ -865,7 +865,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new Sfn_b_Cr_Ct("bw", "Crw", "Ctw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	Crw parameter
+            //  Crw parameter
             inputs.label = "Crw";
             inputs.desc = _resBundle.getString("CrwToolTip");
             inputs.symbolURL = getResource("CrwLabelImg");
@@ -881,7 +881,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new Crfn_Cbar_taper("MACw", "taperw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	Ctw parameter
+            //  Ctw parameter
             inputs.label = "Ctw";
             inputs.desc = _resBundle.getString("CtwToolTip");
             inputs.symbolURL = getResource("CtwLabelImg");
@@ -895,7 +895,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new Ctfn_taper_Cr("taperw", "Crw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	Taper ratio parameter
+            //  Taper ratio parameter
             inputs.label = "taperw";
             inputs.desc = _resBundle.getString("taperwToolTip");
             inputs.symbolURL = getResource("taperwLabelImg");
@@ -912,7 +912,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new taperfn_swpLE_swpTE_AR("SweepLEw", "SweepTEw", "ARw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	MACw parameter
+            //  MACw parameter
             inputs.label = "MACw";
             inputs.desc = _resBundle.getString("MACwToolTip");
             inputs.symbolURL = getResource("MACwLabelImg");
@@ -925,7 +925,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new Cbarfn_Cr_taper("Crw", "taperw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	EtaMACw parameter
+            //  EtaMACw parameter
             inputs.label = "EtaMACw";
             inputs.desc = _resBundle.getString("EtaMACwToolTip");
             inputs.symbolURL = getResource("etaMACwLabelImg");
@@ -939,7 +939,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new etaMACfn_yMAC_b("yMACw", "bw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	yMACw parameter
+            //  yMACw parameter
             inputs.label = "yMACw";
             inputs.desc = _resBundle.getString("yMACwToolTip");
             inputs.symbolURL = getResource("yMACwLabelImg");
@@ -953,7 +953,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new yMACfn_xMAC_sweepLE("xMACw", "SweepLEw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	xMACw parameter
+            //  xMACw parameter
             inputs.label = "xMACw";
             inputs.desc = _resBundle.getString("xMACwToolTip");
             inputs.symbolURL = getResource("xMACwLabelImg");
@@ -967,7 +967,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new xMACfn_xMAC4_Cbar("xMAC4w", "MACw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	xMAC4w parameter
+            //  xMAC4w parameter
             inputs.label = "xMAC4w";
             inputs.desc = _resBundle.getString("xMAC4wToolTip");
             inputs.symbolURL = getResource("xMAC4wLabelImg");
@@ -980,7 +980,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new xMAC4fn_xMAC_Cbar("xMACw", "MACw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	SweepLEw parameter
+            //  SweepLEw parameter
             inputs.label = "SweepLEw";
             inputs.desc = _resBundle.getString("SweepLEwToolTip");
             inputs.symbolURL = getResource("sweepLEwLabelImg");
@@ -995,7 +995,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new sweepLEfn_xMAC_yMAC("xMACw", "yMACw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	Sweep1/4cw parameter
+            //  Sweep1/4cw parameter
             inputs.label = "Sweep1/4cw";
             inputs.desc = _resBundle.getString("Sweep4cwToolTip");
             inputs.symbolURL = getResource("sweep4wLabelImg");
@@ -1008,7 +1008,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new sweep4fn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	SweepTEw parameter
+            //  SweepTEw parameter
             inputs.label = "SweepTEw";
             inputs.desc = _resBundle.getString("SweepTEwToolTip");
             inputs.symbolURL = getResource("sweeTEwLabelImg");
@@ -1021,7 +1021,7 @@ public class WingGeom extends MDIApplication {
             aParam.addMethod(new sweepTEfn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw"));
             aParam.addObserver(this);   //  Add this window as an observer.
 
-            //	Have each parameter link up with the parameters that it depends on.
+            //  Have each parameter link up with the parameters that it depends on.
             AutoParam.linkAllParams(_pdb);
         }
 
@@ -1115,7 +1115,7 @@ public class WingGeom extends MDIApplication {
                         outputs.put(aParam.getLabel(), aParam);
                 }
 
-                //	Create an XML writer accessing the file.
+                //  Create an XML writer accessing the file.
                 XMLObjectWriter writer = XMLObjectWriter.newInstance(new FileOutputStream(theFile));
                 writer.setBinding(new WingGeomXMLBinding());
                 writer.setIndentation("\t");

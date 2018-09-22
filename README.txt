@@ -1,7 +1,7 @@
 README for:  Wing Geometry
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.6.1
-Date:  January 17, 2015
+Version:  1.7.0
+Date:  September 21, 2018
 Web site:  http://thehuwaldtfamily.org/java/Applications/WingGeom/WingGeometry.html
 
 
@@ -14,11 +14,11 @@ You should have received this application as a compressed disk image file (WingG
 
 To install this program, simply drag the Wing Geometry icon to a convenient location on your hard drive. In MacOS X this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on MacOS X 10.5 or later right out of the box. No additional software required.
+The application file should work properly on MacOS X 10.10 or later right out of the box. No additional software required.
 
 
 Windows:
-You will first have to make sure that you have the J2SE 1.5 or later installed on your computer.  If you do not, you can get it from:  http://java.sun.com
+You will first have to make sure that you have the J2SE 1.7 or later installed on your computer.  If you do not, you can get it from:  http://java.sun.com
 
 You should have received this application as a ZIP archive file (WingGeometry_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named WinGeometry.jar, this read me file and some license information.
 
@@ -26,7 +26,7 @@ To install this program, simply drag the WingGeometry.jar icon to a convenient l
 
 
 Linux (and many flavors of UNIX):
-You will first have to make sure that you have the J2SE 1.5 or later installed on your computer and on your search path.  If you do not, you can get it from:  http://java.sun.com
+You will first have to make sure that you have the J2SE 1.7 or later installed on your computer and on your search path.  If you do not, you can get it from:  http://java.sun.com
 
 You should have received this application as a compressed archive file (WingGeometry_#.#.#_Linux.tgz). After decompressing this file using "tar -xvzf WingGeometry_#.#.#_Linux.tgz", you will get a file named WingGeometry.jar, this read me file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
 
@@ -36,6 +36,11 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version 1.7.0     21-SEP-2018
+* Added the ability to export the wing top-view image to a PNG or SVG (Scaled Vector Graphic) format file.
+* This version requires Java 1.7 or later.
+* This is the 20th anniversary version of WingGeometry!!
+
 Version 1.6.1     17-JAN-2015
 * Fixed a problem that could cause the program to freeze up at certain times, especially under Windows.
 * Fixed a bug that prevented the program from running properly on recent versions of MacOS X.
@@ -70,7 +75,7 @@ Began tracking the revision history for this program. This release (1.0.1) was p
 
 Legal Notice:
 Wing Geometry is a program for calculating trapezoidal wing geometry parameters.
-Copyright (C) 1998-2012  Joseph A. Huwaldt
+Copyright (C) 1998-2018  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 

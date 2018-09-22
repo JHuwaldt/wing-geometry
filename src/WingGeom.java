@@ -1,6 +1,6 @@
 /*
  *  WingGeom  -- A Java Application that calculates wing geometry parameters.
- *  Copyright (C) 1998-2015, Joseph A. Huwaldt
+ *  Copyright (C) 1998-2018, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -36,22 +36,17 @@ import jahuwaldt.swing.QuitListener;
 import jahuwaldt.swing.SplashScreen;
 import jahuwaldt.util.BrowserHelp;
 import jahuwaldt.util.GeneralFormat;
-import java.awt.BorderLayout;
-import java.awt.Container;
-import java.awt.Dimension;
-import java.awt.FileDialog;
-import java.awt.Frame;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.StringWriter;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.text.MessageFormat;
@@ -62,6 +57,9 @@ import java.util.Observable;
 import java.util.Observer;
 import java.util.ResourceBundle;
 import java.util.jar.JarEntry;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.imageio.ImageIO;
 import javax.measure.quantity.Area;
 import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.NonSI;
@@ -101,7 +99,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: January 10, 1998
- * @version January 12, 2015
+ * @version September 21, 2018
  */
 public class WingGeom extends MDIApplication {
     private static final short  WIN_WIDTH = 640;    //  Application frame width & height.
@@ -116,7 +114,7 @@ public class WingGeom extends MDIApplication {
     *  application.  ResourceBundles are useful for localizing applications.
     *  New localities can be added by adding additional properties files.
     */
-    private static final ResourceBundle _resBundle = ResourceBundle.getBundle("appStrings", java.util.Locale.getDefault());
+    private static final ResourceBundle RESBUNDLE = ResourceBundle.getBundle("appStrings", java.util.Locale.getDefault());
     
     //  The base File for the help files used by this application.
     private static File _helpBase;
@@ -142,13 +140,13 @@ public class WingGeom extends MDIApplication {
                     AppUtilities.setSystemLAF();
 
                     //  Display splash screen at applications startup.
-                    URL resource = WingGeom.class.getResource(_resBundle.getString("splashScreenImg"));
+                    URL resource = WingGeom.class.getResource(RESBUNDLE.getString("splashScreenImg"));
                     SplashScreen splash = new SplashScreen(resource, null, SplashScreen.ONE_SECOND * 4);
 
                 } catch (Throwable e) {
                     e.printStackTrace();
-                    AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
-                            _resBundle.getString("unexpectedMsg"), e);
+                    AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+                            RESBUNDLE.getString("unexpectedMsg"), e);
                     System.exit(0);
                 }
             }
@@ -170,20 +168,20 @@ public class WingGeom extends MDIApplication {
 
                 } catch (ParamException e) {
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramErrorTitle"),
+                    JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramErrorTitle"),
                             JOptionPane.ERROR_MESSAGE);
                     System.exit(0);
 
                 } catch (MalformedURLException e) {
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramDispErrorTitle"),
+                    JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramDispErrorTitle"),
                             JOptionPane.ERROR_MESSAGE);
                     System.exit(0);
 
                 } catch (Exception e) {
                     e.printStackTrace();
-                    AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
-                            _resBundle.getString("unexpectedMsg"), e);
+                    AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+                            RESBUNDLE.getString("unexpectedMsg"), e);
                     System.exit(0);
                 }
             }
@@ -197,8 +195,9 @@ public class WingGeom extends MDIApplication {
      * @throws java.lang.Exception if there is any problem creating the
      * application.
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public WingGeom() throws Exception {
-        super(_resBundle.getString("appName"));
+        super(RESBUNDLE.getString("appName"));
 
         //  Extract the help files from this application's JAR file into a temporary directory
         //  so that they can be accessed by a web browser.
@@ -282,18 +281,18 @@ public class WingGeom extends MDIApplication {
 
         } catch (ParamException e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramErrorTitle"),
+            JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramErrorTitle"),
                     JOptionPane.ERROR_MESSAGE);
 
         } catch (MalformedURLException e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramDispErrorTitle"),
+            JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramDispErrorTitle"),
                     JOptionPane.ERROR_MESSAGE);
 
         } catch (Exception e) {
             e.printStackTrace();
-            AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
-                    _resBundle.getString("unexpectedMsg"), e);
+            AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+                    RESBUNDLE.getString("unexpectedMsg"), e);
         }
 
         return window;
@@ -345,8 +344,8 @@ public class WingGeom extends MDIApplication {
             if (oldFile != null)
                 dir = oldFile.getParent();
         }
-        ExtFilenameFilter fnFilter = new ExtFilenameFilter(_resBundle.getString("extension"));
-        String msg = _resBundle.getString("fileDialogLoad");
+        ExtFilenameFilter fnFilter = new ExtFilenameFilter(RESBUNDLE.getString("extension"));
+        String msg = RESBUNDLE.getString("fileDialogLoad");
         File theFile = AppUtilities.selectFile(topWindow, FileDialog.LOAD, msg, dir, name, fnFilter);
         if (theFile != null) {
             try {
@@ -371,24 +370,84 @@ public class WingGeom extends MDIApplication {
 
             } catch (ParamException e) {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramErrorTitle"),
+                JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramErrorTitle"),
                         JOptionPane.ERROR_MESSAGE);
 
             } catch (MalformedURLException e) {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog(null, e.getMessage(), _resBundle.getString("paramDispErrorTitle"),
+                JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramDispErrorTitle"),
                         JOptionPane.ERROR_MESSAGE);
 
             } catch (IOException e) {
-                JOptionPane.showMessageDialog(null, e.toString(), _resBundle.getString("ioErrorTitle"),
+                JOptionPane.showMessageDialog(null, e.toString(), RESBUNDLE.getString("ioErrorTitle"),
                         JOptionPane.ERROR_MESSAGE);
 
             } catch (Exception e) {
                 e.printStackTrace();
-                AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
-                        _resBundle.getString("unexpectedMsg"), e);
+                AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+                        RESBUNDLE.getString("unexpectedMsg"), e);
             }
         }
+    }
+
+    /**
+     * Handle the user choosing "Save As PNG..." from the File menu. Saves the
+     * currently displayed plot as a PNG format image file.
+     *
+     * @param event The action event that caused this method to be called.
+     * Ignored.
+     */
+    public void handleSaveAsPNG(ActionEvent event) {
+        try {
+            //	Go off and actually do the Save As PNG....  Catch exceptions here.
+            AppWindow topWindow = (AppWindow)getTopWindow();
+            topWindow.doSaveAsPNG();
+
+        } catch (IOException e) {
+            Logger.getLogger(WingGeom.class.getName()).log(Level.SEVERE, null, e);
+            String msg = e.getMessage();
+            if (msg == null) {
+                Throwable cause = e.getCause();
+                if (cause != null)
+                    msg = cause.getMessage();
+            }
+            JOptionPane.showMessageDialog(null, msg, RESBUNDLE.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
+
+        } catch (Exception e) {
+            Logger.getLogger(WingGeom.class.getName()).log(Level.SEVERE, null, e);
+            AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"), RESBUNDLE.getString("unexpectedMsg"), e);
+        }
+
+    }
+
+    /**
+     * Handle the user choosing "Save As SVG..." from the File menu. Saves the
+     * currently displayed plot as an SVG format file.
+     *
+     * @param event The action event that caused this method to be called.
+     * Ignored.
+     */
+    public void handleSaveAsSVG(ActionEvent event) {
+        try {
+            //	Go off and actually do the Save As SVG....  Catch exceptions here.
+            AppWindow topWindow = (AppWindow)getTopWindow();
+            topWindow.doSaveAsSVG();
+
+        } catch (IOException e) {
+            Logger.getLogger(WingGeom.class.getName()).log(Level.SEVERE, null, e);
+            String msg = e.getMessage();
+            if (msg == null) {
+                Throwable cause = e.getCause();
+                if (cause != null)
+                    msg = cause.getMessage();
+            }
+            JOptionPane.showMessageDialog(null, msg, RESBUNDLE.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
+
+        } catch (Exception e) {
+            Logger.getLogger(WingGeom.class.getName()).log(Level.SEVERE, null, e);
+            AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"), RESBUNDLE.getString("unexpectedMsg"), e);
+        }
+
     }
 
     //-----------------------------------------------------------------------------------
@@ -403,33 +462,45 @@ public class WingGeom extends MDIApplication {
         // Set up the file menu.
         List<String[]> menuStrings = new ArrayList();
         String[] row = new String[3];
-        row[0] = _resBundle.getString("newItemText");
-        row[1] = _resBundle.getString("newItemKey");
+        row[0] = RESBUNDLE.getString("newItemText");
+        row[1] = RESBUNDLE.getString("newItemKey");
         row[2] = "handleNew";
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("openItemText");
-        row[1] = _resBundle.getString("openItemKey");
+        row[0] = RESBUNDLE.getString("openItemText");
+        row[1] = RESBUNDLE.getString("openItemKey");
         row[2] = "handleOpen";
         menuStrings.add(row);
         menuStrings.add(new String[3]); //  Blank line
         row = new String[3];
-        row[0] = _resBundle.getString("closeItemText");
-        row[1] = _resBundle.getString("closeItemKey");
+        row[0] = RESBUNDLE.getString("closeItemText");
+        row[1] = RESBUNDLE.getString("closeItemKey");
         row[2] = "handleClose";
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("saveItemText");
-        row[1] = _resBundle.getString("saveItemKey");
+        row[0] = RESBUNDLE.getString("saveItemText");
+        row[1] = RESBUNDLE.getString("saveItemKey");
         row[2] = "handleSave";
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("saveAsItemText");
+        row[0] = RESBUNDLE.getString("saveAsItemText");
         row[1] = null;
         row[2] = "handleSaveAs";
         menuStrings.add(row);
+        row = new String[3];
+        row[0] = RESBUNDLE.getString("saveAsPNGItemText");
+        row[1] = null;
+        row[2] = "handleSaveAsPNG";
+        menuStrings.add(row);
+        if (createSVGGraphics2D(10, 10) != null) {
+            row = new String[3];
+            row[0] = RESBUNDLE.getString("saveAsSVGItemText");
+            row[1] = null;
+            row[2] = "handleSaveAsSVG";
+            menuStrings.add(row);
+        }
 
-        JMenu menu = AppUtilities.buildMenu(this, _resBundle.getString("fileMenuText"), menuStrings);
+        JMenu menu = AppUtilities.buildMenu(this, RESBUNDLE.getString("fileMenuText"), menuStrings);
         menuBar.add(menu);
 
         //  Add a Quit menu item.
@@ -448,37 +519,37 @@ public class WingGeom extends MDIApplication {
         // Set up the edit menu.
         menuStrings.clear();
         row = new String[3];
-        row[0] = _resBundle.getString("undoItemText");
-        row[1] = _resBundle.getString("undoItemKey");
+        row[0] = RESBUNDLE.getString("undoItemText");
+        row[1] = RESBUNDLE.getString("undoItemKey");
         row[2] = null;
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("redoItemText");
+        row[0] = RESBUNDLE.getString("redoItemText");
         row[1] = null;
         row[2] = null;
         menuStrings.add(row);
         menuStrings.add(new String[3]); //  Blank line.
         row = new String[3];
-        row[0] = _resBundle.getString("cutItemText");
-        row[1] = _resBundle.getString("cutItemKey");
+        row[0] = RESBUNDLE.getString("cutItemText");
+        row[1] = RESBUNDLE.getString("cutItemKey");
         row[2] = null;
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("copyItemText");
-        row[1] = _resBundle.getString("copyItemKey");
+        row[0] = RESBUNDLE.getString("copyItemText");
+        row[1] = RESBUNDLE.getString("copyItemKey");
         row[2] = null;
         menuStrings.add(row);
         row = new String[3];
-        row[0] = _resBundle.getString("pasteItemText");
-        row[1] = _resBundle.getString("pasteItemKey");
+        row[0] = RESBUNDLE.getString("pasteItemText");
+        row[1] = RESBUNDLE.getString("pasteItemKey");
         row[2] = null;
         menuStrings.add(row);
-        menu = AppUtilities.buildMenu(this, _resBundle.getString("editMenuText"), menuStrings);
+        menu = AppUtilities.buildMenu(this, RESBUNDLE.getString("editMenuText"), menuStrings);
         menuBar.add(menu);
 
         //  Create a Window's menu.
         if (windowsMenu) {
-            menu = this.newWindowsMenu(_resBundle.getString("windowsMenuText"));
+            menu = this.newWindowsMenu(RESBUNDLE.getString("windowsMenuText"));
             menuBar.add(menu);
         }
 
@@ -488,7 +559,7 @@ public class WingGeom extends MDIApplication {
         //  Create a "Help" menu for non-MacOS platforms.
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
             //  Create Help menu.
-            menu = new JMenu(_resBundle.getString("helpMenuText"));
+            menu = new JMenu(RESBUNDLE.getString("helpMenuText"));
             menuBar.add(menu);
 
             //  Add the "About" item to the Help menu.
@@ -515,7 +586,7 @@ public class WingGeom extends MDIApplication {
                 Icon appIcon = null;
 
                 try {
-                    URL imgURL = ClassLoader.getSystemResource(_resBundle.getString("applicationIconURL"));
+                    URL imgURL = ClassLoader.getSystemResource(RESBUNDLE.getString("applicationIconURL"));
                     appIcon = new ImageIcon(imgURL);
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -526,12 +597,12 @@ public class WingGeom extends MDIApplication {
                     appIcon = UIManager.getIcon("OptionPane.informationIcon");
 
                 //  Read in the about box text information.
-                String credits = readAboutText(_resBundle.getString("aboutTextURLStr"));
+                String credits = readAboutText(RESBUNDLE.getString("aboutTextURLStr"));
 
-                String aName = _resBundle.getString("appName");
-                String aVersion = _resBundle.getString("appVersion");
-                String aModDate = _resBundle.getString("appModDate");
-                String copyright = _resBundle.getString("copyright");
+                String aName = RESBUNDLE.getString("appName");
+                String aVersion = RESBUNDLE.getString("appVersion");
+                String aModDate = RESBUNDLE.getString("appModDate");
+                String copyright = RESBUNDLE.getString("copyright");
                 StandardMacAboutFrame f = new StandardMacAboutFrame(aName, aVersion + " - " + aModDate);
                 f.setApplicationIcon(appIcon);
                 f.setCopyright(copyright);
@@ -605,9 +676,9 @@ public class WingGeom extends MDIApplication {
         /**
          * Construct a new Untitled AppWindow instance.
          */
-        @SuppressWarnings("LeakingThisInConstructor")
+        @SuppressWarnings({"LeakingThisInConstructor", "OverridableMethodCallInConstructor"})
         public AppWindow() throws Exception {
-            super(_resBundle.getString("untitled") + (++_windowCount > 1 ? " " + String.valueOf(_windowCount) : ""));
+            super(RESBUNDLE.getString("untitled") + (++_windowCount > 1 ? " " + String.valueOf(_windowCount) : ""));
 
             //  Have the window do nothing automatically when it closes.
             //  We handle closing with a WindowListener.
@@ -643,16 +714,16 @@ public class WingGeom extends MDIApplication {
             cp.setLayout(new BorderLayout());
 
             // Create an info region at the top.
-            cp.add(layoutInfoRgn(_resBundle.getString("appName"),
-                    MessageFormat.format(_resBundle.getString("infoRgnLabel1Msg"), _resBundle.getString("appVersion")),
-                    MessageFormat.format(_resBundle.getString("infoRgnLabel2Msg"), _resBundle.getString("appAuthor")),
-                    _resBundle.getString("appModDate")), BorderLayout.NORTH);
+            cp.add(layoutInfoRgn(RESBUNDLE.getString("appName"),
+                    MessageFormat.format(RESBUNDLE.getString("infoRgnLabel1Msg"), RESBUNDLE.getString("appVersion")),
+                    MessageFormat.format(RESBUNDLE.getString("infoRgnLabel2Msg"), RESBUNDLE.getString("appAuthor")),
+                    RESBUNDLE.getString("appModDate")), BorderLayout.NORTH);
 
             //  Add the input parameters to be displayed to the window.
-            cp.add(new ParamDBInputPanel(_pdb, pLabels, 3, _resBundle, null), BorderLayout.CENTER);
+            cp.add(new ParamDBInputPanel(_pdb, pLabels, 3, RESBUNDLE, null), BorderLayout.CENTER);
 
             //  Create and link the geometry generator to the appropriate parameters.
-            _geomView = new TopViewPanel(_resBundle, (AutoParam)_pdb.get("Crw"), (AutoParam)_pdb.get("Ctw"),
+            _geomView = new TopViewPanel(RESBUNDLE, (AutoParam)_pdb.get("Crw"), (AutoParam)_pdb.get("Ctw"),
                     (AutoParam)_pdb.get("bw"), (AutoParam)_pdb.get("SweepLEw"));
             _geomView.setPreferredSize(new Dimension(640, 250));
 
@@ -713,12 +784,12 @@ public class WingGeom extends MDIApplication {
          */
         private int showSaveChangesDialog() {
             AppWindow.this.setVisible(true);
-            Object[] options = {_resBundle.getString("saveChangesSave"),
-                _resBundle.getString("dontSaveChanges"),
-                _resBundle.getString("cancel")};
+            Object[] options = {RESBUNDLE.getString("saveChangesSave"),
+                RESBUNDLE.getString("dontSaveChanges"),
+                RESBUNDLE.getString("cancel")};
             int option = JOptionPane.showOptionDialog(AppWindow.this,
-                    _resBundle.getString("saveChangesMsg"),
-                    _resBundle.getString("selectOptionTitle"),
+                    RESBUNDLE.getString("saveChangesMsg"),
+                    RESBUNDLE.getString("selectOptionTitle"),
                     JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
                     null, options, options[0]);
             return option;
@@ -774,14 +845,14 @@ public class WingGeom extends MDIApplication {
             infoRgnPanel.add(infoPanel3, BorderLayout.WEST);
 
             //  Place Clear button.
-            JButton clearAllButton = new JButton(_resBundle.getString("clearAllBtnStr"));
+            JButton clearAllButton = new JButton(RESBUNDLE.getString("clearAllBtnStr"));
             clearAllButton.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent evt) {
                     AutoParam.clearAllParams(_pdb);
                 }
             });
-            clearAllButton.setToolTipText(_resBundle.getString("clearAllToolTip"));
+            clearAllButton.setToolTipText(RESBUNDLE.getString("clearAllToolTip"));
             infoRgnPanel.add(clearAllButton, BorderLayout.EAST);
 
             infoRgnPanel.setBorder(new EmptyBorder(10, 20, 10, 20));
@@ -817,7 +888,7 @@ public class WingGeom extends MDIApplication {
             //  bw parameter
             //  Fill in the inputs data structure.
             inputs.label = "bw";
-            inputs.desc = _resBundle.getString("bwToolTip");
+            inputs.desc = RESBUNDLE.getString("bwToolTip");
             inputs.symbolURL = getResource("bwLabelImg");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
@@ -837,7 +908,7 @@ public class WingGeom extends MDIApplication {
 
             //  ARw parameter
             inputs.label = "ARw";
-            inputs.desc = _resBundle.getString("ARwToolTip");
+            inputs.desc = RESBUNDLE.getString("ARwToolTip");
             inputs.symbolURL = getResource("ARLabelImg");
             inputs.theUnits = Dimensionless.UNIT;
             inputs.availUnits = null;
@@ -853,7 +924,7 @@ public class WingGeom extends MDIApplication {
 
             //  Sw parameter
             inputs.label = "Sw";
-            inputs.desc = _resBundle.getString("SwToolTip");
+            inputs.desc = RESBUNDLE.getString("SwToolTip");
             inputs.symbolURL = getResource("SwLabelImg");
             inputs.theUnits = NonSI.SQUARE_FOOT;
             inputs.availUnits = areaUnits;
@@ -867,7 +938,7 @@ public class WingGeom extends MDIApplication {
 
             //  Crw parameter
             inputs.label = "Crw";
-            inputs.desc = _resBundle.getString("CrwToolTip");
+            inputs.desc = RESBUNDLE.getString("CrwToolTip");
             inputs.symbolURL = getResource("CrwLabelImg");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
@@ -883,7 +954,7 @@ public class WingGeom extends MDIApplication {
 
             //  Ctw parameter
             inputs.label = "Ctw";
-            inputs.desc = _resBundle.getString("CtwToolTip");
+            inputs.desc = RESBUNDLE.getString("CtwToolTip");
             inputs.symbolURL = getResource("CtwLabelImg");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
@@ -897,7 +968,7 @@ public class WingGeom extends MDIApplication {
 
             //  Taper ratio parameter
             inputs.label = "taperw";
-            inputs.desc = _resBundle.getString("taperwToolTip");
+            inputs.desc = RESBUNDLE.getString("taperwToolTip");
             inputs.symbolURL = getResource("taperwLabelImg");
             inputs.theUnits = Dimensionless.UNIT;
             inputs.availUnits = null;
@@ -914,7 +985,7 @@ public class WingGeom extends MDIApplication {
 
             //  MACw parameter
             inputs.label = "MACw";
-            inputs.desc = _resBundle.getString("MACwToolTip");
+            inputs.desc = RESBUNDLE.getString("MACwToolTip");
             inputs.symbolURL = getResource("MACwLabelImg");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
@@ -927,7 +998,7 @@ public class WingGeom extends MDIApplication {
 
             //  EtaMACw parameter
             inputs.label = "EtaMACw";
-            inputs.desc = _resBundle.getString("EtaMACwToolTip");
+            inputs.desc = RESBUNDLE.getString("EtaMACwToolTip");
             inputs.symbolURL = getResource("etaMACwLabelImg");
             inputs.theUnits = Dimensionless.UNIT;
             inputs.availUnits = null;
@@ -941,7 +1012,7 @@ public class WingGeom extends MDIApplication {
 
             //  yMACw parameter
             inputs.label = "yMACw";
-            inputs.desc = _resBundle.getString("yMACwToolTip");
+            inputs.desc = RESBUNDLE.getString("yMACwToolTip");
             inputs.symbolURL = getResource("yMACwLabelImg");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
@@ -955,7 +1026,7 @@ public class WingGeom extends MDIApplication {
 
             //  xMACw parameter
             inputs.label = "xMACw";
-            inputs.desc = _resBundle.getString("xMACwToolTip");
+            inputs.desc = RESBUNDLE.getString("xMACwToolTip");
             inputs.symbolURL = getResource("xMACwLabelImg");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
@@ -969,7 +1040,7 @@ public class WingGeom extends MDIApplication {
 
             //  xMAC4w parameter
             inputs.label = "xMAC4w";
-            inputs.desc = _resBundle.getString("xMAC4wToolTip");
+            inputs.desc = RESBUNDLE.getString("xMAC4wToolTip");
             inputs.symbolURL = getResource("xMAC4wLabelImg");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
@@ -982,7 +1053,7 @@ public class WingGeom extends MDIApplication {
 
             //  SweepLEw parameter
             inputs.label = "SweepLEw";
-            inputs.desc = _resBundle.getString("SweepLEwToolTip");
+            inputs.desc = RESBUNDLE.getString("SweepLEwToolTip");
             inputs.symbolURL = getResource("sweepLEwLabelImg");
             inputs.theUnits = NonSI.DEGREE_ANGLE;
             inputs.availUnits = angularUnits;
@@ -997,7 +1068,7 @@ public class WingGeom extends MDIApplication {
 
             //  Sweep1/4cw parameter
             inputs.label = "Sweep1/4cw";
-            inputs.desc = _resBundle.getString("Sweep4cwToolTip");
+            inputs.desc = RESBUNDLE.getString("Sweep4cwToolTip");
             inputs.symbolURL = getResource("sweep4wLabelImg");
             inputs.theUnits = NonSI.DEGREE_ANGLE;
             inputs.availUnits = angularUnits;
@@ -1010,7 +1081,7 @@ public class WingGeom extends MDIApplication {
 
             //  SweepTEw parameter
             inputs.label = "SweepTEw";
-            inputs.desc = _resBundle.getString("SweepTEwToolTip");
+            inputs.desc = RESBUNDLE.getString("SweepTEwToolTip");
             inputs.symbolURL = getResource("sweeTEwLabelImg");
             inputs.theUnits = NonSI.DEGREE_ANGLE;
             inputs.availUnits = angularUnits;
@@ -1030,7 +1101,7 @@ public class WingGeom extends MDIApplication {
          * resource with the specified resource bundle item name.
          */
         private URL getResource(String resName) {
-            return this.getClass().getResource(_resBundle.getString(resName));
+            return this.getClass().getResource(RESBUNDLE.getString(resName));
         }
 
         /**
@@ -1070,10 +1141,10 @@ public class WingGeom extends MDIApplication {
          */
         void doSaveAs() {
             // Bring up a file chooser.
-            String extension = _resBundle.getString("extension");
+            String extension = RESBUNDLE.getString("extension");
             ExtFilenameFilter fnFilter = new ExtFilenameFilter(extension);
-            String msg = _resBundle.getString("fileSaveDialogMsg");
-            String name = _resBundle.getString("untitled");
+            String msg = RESBUNDLE.getString("fileSaveDialogMsg");
+            String name = RESBUNDLE.getString("untitled");
             String dir = null;
             File theFile = MacOSUtilities.getProxyIcon(this);
             if (theFile != null) {
@@ -1081,7 +1152,7 @@ public class WingGeom extends MDIApplication {
                 dir = theFile.getParent();
             }
             theFile = AppUtilities.selectFile4Save(this, msg, dir, name,
-                    fnFilter, extension, _resBundle.getString("fileExistsMsgFmt"), _resBundle.getString("warningTitle"));
+                    fnFilter, extension, RESBUNDLE.getString("fileExistsMsgFmt"), RESBUNDLE.getString("warningTitle"));
 
             if (theFile != null) {
                 // Write out the values of all the parameters to an XML file.
@@ -1098,11 +1169,11 @@ public class WingGeom extends MDIApplication {
             try {
                 //  Create a list of comments (for human reader consumption).
                 FastTable<String> comments = FastTable.newInstance();
-                String msg = MessageFormat.format(_resBundle.getString("fileCommentMsg1"),
-                        _resBundle.getString("appName"), _resBundle.getString("appVersion"));
+                String msg = MessageFormat.format(RESBUNDLE.getString("fileCommentMsg1"),
+                        RESBUNDLE.getString("appName"), RESBUNDLE.getString("appVersion"));
                 comments.add(msg);
                 Date date = new Date();
-                comments.add(MessageFormat.format(_resBundle.getString("fileCommentMsg2"), date,date));
+                comments.add(MessageFormat.format(RESBUNDLE.getString("fileCommentMsg2"), date,date));
 
                 //  Sort the parameter database into input and output parameters.
                 ParamDatabase inputs = new ParamDatabase();
@@ -1141,13 +1212,13 @@ public class WingGeom extends MDIApplication {
                 isEmpty = false;
 
             } catch (IOException e) {
-                JOptionPane.showMessageDialog(this, e.toString(), _resBundle.getString("ioErrorTitle"),
+                JOptionPane.showMessageDialog(this, e.toString(), RESBUNDLE.getString("ioErrorTitle"),
                         JOptionPane.ERROR_MESSAGE);
 
             } catch (XMLStreamException e) {
                 e.printStackTrace();
-                AppUtilities.showException(null, _resBundle.getString("unexpectedTitle"),
-                    _resBundle.getString("unexpectedMsg"), e);
+                AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+                    RESBUNDLE.getString("unexpectedMsg"), e);
              }
         }
 
@@ -1178,6 +1249,113 @@ public class WingGeom extends MDIApplication {
             //  Change the window decorations.
             MacOSUtilities.setModifiedMark(this, false);
             MacOSUtilities.setProxyIcon(this, theFile);
+        }
+
+        /**
+         * Handle the user choosing "Save As PNG..." from the File menu. This asks the
+         * user for input and then saves the file. This method throws all exceptions.
+         *
+         * @return true if the user cancels, false if the file was saved.
+         */
+        private boolean doSaveAsPNG() throws IOException {
+
+            //	Build the filename to prompt the user with.
+            String name = RESBUNDLE.getString("untitled");
+            String dir = null;
+            File theFile = MacOSUtilities.getProxyIcon(this);
+            if (theFile != null) {
+                name = theFile.getName();
+                dir = theFile.getParent();
+            }
+
+            String extension = "png";
+            ExtFilenameFilter fnFilter = new ExtFilenameFilter();
+            fnFilter.addExtension(extension);
+
+            //	Ask the user to select a file for saving.
+            theFile = AppUtilities.selectFile4Save(this,
+                    MessageFormat.format(RESBUNDLE.getString("fileSaveDialogMsg"), extension.toUpperCase()),
+                    dir, name, fnFilter, extension,
+                    RESBUNDLE.getString("fileExistsMsgFmt"), RESBUNDLE.getString("warningTitle"));
+
+            if (theFile != null) {
+                if (theFile.exists() && !theFile.canWrite())
+                    throw new IOException(RESBUNDLE.getString("canNotWrite2File"));
+
+                //	Write out the PNG file.
+                Container c = _geomView;
+                BufferedImage im = new BufferedImage(c.getWidth(), c.getHeight(), BufferedImage.TYPE_INT_ARGB);
+                c.paint(im.getGraphics());
+                ImageIO.write(im, "PNG", theFile);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        /**
+         * Handle the user choosing "Save As SVG..." from the File menu. This asks the
+         * user for input and then saves the file. This method throws all exceptions.
+         *
+         * @return true if the user cancels, false if the file was saved.
+         */
+        private boolean doSaveAsSVG() throws IOException {
+
+            String name = RESBUNDLE.getString("untitled");
+            String dir = null;
+            File theFile = MacOSUtilities.getProxyIcon(this);
+            if (theFile != null) {
+                name = theFile.getName();
+                dir = theFile.getParent();
+            }
+
+            String extension = "svg";
+            ExtFilenameFilter fnFilter = new ExtFilenameFilter();
+            fnFilter.addExtension(extension);
+
+            //	Ask the user to select a file for saving.
+            theFile = AppUtilities.selectFile4Save(this,
+                    MessageFormat.format(RESBUNDLE.getString("fileSaveDialogMsg"), extension.toUpperCase()),
+                    dir, name, fnFilter, extension,
+                    RESBUNDLE.getString("fileExistsMsgFmt"), RESBUNDLE.getString("warningTitle"));
+
+            if (theFile != null) {
+                if (theFile.exists() && !theFile.canWrite())
+                    throw new IOException(RESBUNDLE.getString("canNotWrite2File"));
+
+                //	Write out the SVG file.
+                try (FileOutputStream outputStream = new FileOutputStream(theFile)) {
+                    savePanelAsSVG(_geomView, outputStream);
+                }
+
+                return false;
+            }
+
+            return true;
+        }
+
+        /**
+         * Write .svg file based on provided TopViewPanel.
+         *
+         * @param panel       The top view panel to be written out as SVG.
+         * @param outputStream An OutputStream to a file that will hold the SVG XML.
+         * @throws java.io.IOException if there is any problem writing out the SVG file.
+         */
+        public void savePanelAsSVG(TopViewPanel panel, OutputStream outputStream) throws IOException {
+            int aWidth = panel.getWidth();
+            int aHeight = panel.getHeight();
+
+            // Use reflection to get the SVG string
+            String svg = generateSVG(panel, aWidth, aHeight);
+            if (svg == null)
+                throw new IOException("Problem with creating the SVG plot.");
+
+            PrintWriter output = new PrintWriter(new OutputStreamWriter(outputStream, "UTF-8"));
+            output.println("<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">");
+            output.println(svg);
+            output.flush();
+
         }
 
         /**
@@ -1247,5 +1425,40 @@ public class WingGeom extends MDIApplication {
         }   //  end class WingGeomXMLBinding
 
     }   //  end class AppWindow
+
+    /**
+     * Generates a string containing a rendering of the panel in SVG format. This feature
+     * is only supported if the JFreeSVG library is included on the classpath.
+     *
+     * @return A string containing an SVG element for the specified panel, or
+     * <code>null</code> if there is a problem with the method invocation by reflection.
+     */
+    private static String generateSVG(TopViewPanel panel, int width, int height) {
+        Graphics2D g2 = createSVGGraphics2D(width, height);
+        if (g2 == null) {
+            throw new IllegalStateException("The JFreeSVG library could not be found.");
+        }
+        String svg = null;
+        panel.paintComponent(g2);
+        try {
+            Method m = g2.getClass().getMethod("getSVGElement");
+            svg = (String) m.invoke(g2);
+        } catch (NoSuchMethodException | SecurityException | IllegalAccessException | IllegalArgumentException | InvocationTargetException ex) {
+            // null will be returned
+        }
+
+        return svg;
+    }
+
+    private static Graphics2D createSVGGraphics2D(int w, int h) {
+        try {
+            Class svgGraphics2d = Class.forName("org.jfree.graphics2d.svg.SVGGraphics2D");
+            Constructor ctor = svgGraphics2d.getConstructor(int.class, int.class);
+            return (Graphics2D) ctor.newInstance(w, h);
+        } catch (ClassNotFoundException | NoSuchMethodException | SecurityException | InstantiationException
+                | IllegalAccessException | IllegalArgumentException | InvocationTargetException ex) {
+            return null;
+        }
+    }
 
 }

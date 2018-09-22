@@ -1,7 +1,7 @@
 /*
  *  TopViewPanel  -- A panel that draws a 2D view (planform) of the wing geometry.
  *
- *  Copyright (C) 2006-2015, Joseph A. Huwaldt
+ *  Copyright (C) 2006-2018, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -46,25 +46,25 @@ import javax.swing.JPanel;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: January 15, 2006
- * @version January 12, 2015
+ * @version September 21, 2018
  */
 public class TopViewPanel extends JPanel implements Observer {
 
     //  Default values for the key parameters.
-    private static final float kDefaultCr = 1;			//  meters
-    private static final float kDefaultCt = 1;
-    private static final float kDefaultSpan = 4;
-    private static final float kDefaultSweepLE = 0;
+    private static final float DEFAULT_CR = 1;			//  meters
+    private static final float DEFAULT_CT = 1;
+    private static final float DEFAULT_SPAN = 4;
+    private static final float DEFAULT_SWEEPLE = 0;
 
     //  The number of pixels or dots per meter (if drawn full scale) (dots/in*in/ft*ft/m).
-    private static final float kdpm = 72*12/0.3048F;
+    private static final float DPM = 72*12/0.3048F;
 
     //  The resource bundle for this panel's resources.
     private final ResourceBundle resBundle;
     
     //  The current drawing scale.
     private int modelScaleDenom = 100;
-    private float scale = kdpm/modelScaleDenom;
+    private float scale = DPM/modelScaleDenom;
 
     //  The pens we are using to draw with.
     //private Stroke thinLine = new BasicStroke(0.00035F*modelScaleDenom);
@@ -86,13 +86,13 @@ public class TopViewPanel extends JPanel implements Observer {
     /**
      * The constructor for this class.
      *
-     * @param resBundle The resource bundle for this panel's resources.
+     * @param resBundle The resource bundle for this panels resources.
      * @param cr Root chord length
      * @param ct Tip chord length
      * @param b Wing span length
      * @param SweepLE Leading edge sweep angle
      */
-    @SuppressWarnings("LeakingThisInConstructor")
+    @SuppressWarnings({"LeakingThisInConstructor", "OverridableMethodCallInConstructor"})
     public TopViewPanel(ResourceBundle resBundle, AutoParam cr, AutoParam ct, AutoParam b, AutoParam SweepLE) {
         this.resBundle = resBundle;
         this.crParam = cr;
@@ -118,7 +118,7 @@ public class TopViewPanel extends JPanel implements Observer {
     private void setScale(int denom) {
 
         modelScaleDenom = denom;
-        scale = kdpm/modelScaleDenom;
+        scale = DPM/modelScaleDenom;
         //thinLine = new BasicStroke(0.00035F*denom);
         thickLine = new BasicStroke(0.0007F*denom);
         clDash[0] = 0.0038F*denom;
@@ -197,15 +197,20 @@ public class TopViewPanel extends JPanel implements Observer {
     private void doZoomIn() {
         int denom = getScale();
 
-        int p10 = (int)(MathTools.log10(denom)+.1);
+        int p10 = (int)(Math.log10(denom)+.1);
         int value = (int)((double)denom/MathTools.pow10(p10));
-        if (value==1) {
-            value = 5;
-            --p10;
-        } else if (value==2)
-            value = 1;
-        else
-            value = 2;
+        switch (value) {
+            case 1:
+                value = 5;
+                --p10;
+                break;
+            case 2:
+                value = 1;
+                break;
+            default:
+                value = 2;
+                break;
+        }
 
         denom = (int)(value*MathTools.pow10(p10));
         setScale(denom);
@@ -218,15 +223,19 @@ public class TopViewPanel extends JPanel implements Observer {
 
         int denom = getScale();
 
-        int p10 = (int)(MathTools.log10(denom)+.1);
+        int p10 = (int)(Math.log10(denom)+.1);
         int value = (int)((double)denom/MathTools.pow10(p10));
-        if (value==1)
-            value = 2;
-        else if (value==2)
-            value = 5;
-        else {
-            value = 1;
-            ++p10;
+        switch (value) {
+            case 1:
+                value = 2;
+                break;
+            case 2:
+                value = 5;
+                break;
+            default:
+                value = 1;
+                ++p10;
+                break;
         }
 
         denom = (int)(value*MathTools.pow10(p10));
@@ -392,7 +401,7 @@ public class TopViewPanel extends JPanel implements Observer {
         if (crParam.isDefined())
             return (float)crParam.get().doubleValue(SI.METER);
         else
-            return kDefaultCr;
+            return DEFAULT_CR;
     }
 
     /**
@@ -403,7 +412,7 @@ public class TopViewPanel extends JPanel implements Observer {
         if (ctParam.isDefined())
             return (float)ctParam.get().doubleValue(SI.METER);
         else
-            return kDefaultCt;
+            return DEFAULT_CT;
     }
 
     /**
@@ -414,7 +423,7 @@ public class TopViewPanel extends JPanel implements Observer {
         if (bParam.isDefined())
             return (float)bParam.get().doubleValue(SI.METER);
         else
-            return kDefaultSpan;
+            return DEFAULT_SPAN;
     }
 
     /**
@@ -425,7 +434,7 @@ public class TopViewPanel extends JPanel implements Observer {
         if (SweepLEParam.isDefined())
             return (float)SweepLEParam.get().doubleValue(SI.RADIAN);
         else
-            return kDefaultSweepLE;
+            return DEFAULT_SWEEPLE;
     }
 
     /**

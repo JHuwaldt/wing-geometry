@@ -1,7 +1,7 @@
 README for:  Wing Geometry
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.7.0
-Date:  September 21, 2018
+Version:  1.7.1
+Date:  October 9, 2020
 Web site:  http://thehuwaldtfamily.org/java/Applications/WingGeom/WingGeometry.html
 
 
@@ -36,6 +36,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.7.1 09-OCT-2020
+* Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
+
 Version 1.7.0     21-SEP-2018
 * Added the ability to export the wing top-view image to a PNG or SVG (Scaled Vector Graphic) format file.
 * This version requires Java 1.7 or later.
@@ -75,7 +78,7 @@ Began tracking the revision history for this program. This release (1.0.1) was p
 
 Legal Notice:
 Wing Geometry is a program for calculating trapezoidal wing geometry parameters.
-Copyright (C) 1998-2018  Joseph A. Huwaldt
+Copyright (C) 1998-2020  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 

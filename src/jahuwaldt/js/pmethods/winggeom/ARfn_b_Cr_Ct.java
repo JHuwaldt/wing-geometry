@@ -1,7 +1,7 @@
 /*
 *   ARfn_b_Cr_Ct - Method for calculating AR based on b, Cr, and Ct.
 *
-*   Copyright (C) 1999-2011 by Joseph A. Huwaldt
+*   Copyright (C) 1999-2023 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -36,7 +36,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 6, 1999
-*  @version  April 25, 2009
+*  @version  December 16, 2023
 **/
 public class ARfn_b_Cr_Ct extends AbstractParamMethod<Dimensionless> {
 
@@ -65,6 +65,7 @@ public class ARfn_b_Cr_Ct extends AbstractParamMethod<Dimensionless> {
 	*                   2=wing tip chord length (Ct)].
 	*  @return  Planform aspect ratio (AR).
 	**/
+    @Override
 	public Parameter<Dimensionless> calc( Parameter[] inputs ) {
 		double b = inputs[0].doubleValue(SI.METER);
 		double Cr = inputs[1].doubleValue(SI.METER);

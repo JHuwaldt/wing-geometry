@@ -1,6 +1,6 @@
 /*
  *  WingGeom  -- A Java Application that calculates wing geometry parameters.
- *  Copyright (C) 1998-2018, Joseph A. Huwaldt
+ *  Copyright (C) 1998-2023, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -17,31 +17,22 @@
  *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  *  Or visit:  http://www.gnu.org/licenses/gpl.html
  */
-import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.io.FileUtils;
 import jahuwaldt.io.JarUtils;
-import jahuwaldt.js.ParamTools.AutoParam;
-import jahuwaldt.js.ParamTools.AutoParamInputs;
-import jahuwaldt.js.ParamTools.Param;
-import jahuwaldt.js.ParamTools.ParamDBInputPanel;
-import jahuwaldt.js.ParamTools.ParamDatabase;
-import jahuwaldt.js.ParamTools.ParamException;
+import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.js.pmethods.winggeom.*;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MacOSUtilities;
-import jahuwaldt.swing.QuitListener;
 import jahuwaldt.swing.SplashScreen;
+import jahuwaldt.swing.*;
 import jahuwaldt.util.BrowserHelp;
 import jahuwaldt.util.GeneralFormat;
 import java.awt.*;
+import java.awt.desktop.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.lang.reflect.Constructor;
@@ -50,12 +41,10 @@ import java.lang.reflect.Method;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Observable;
-import java.util.Observer;
-import java.util.ResourceBundle;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
+import java.util.*;
 import java.util.jar.JarEntry;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -65,20 +54,7 @@ import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.NonSI;
 import javax.measure.unit.SI;
 import javax.measure.unit.Unit;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import javax.swing.WindowConstants;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
@@ -88,9 +64,6 @@ import javolution.xml.XMLFormat;
 import javolution.xml.XMLObjectReader;
 import javolution.xml.XMLObjectWriter;
 import javolution.xml.stream.XMLStreamException;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.ui.StandardMacAboutFrame;
 
 
 /**
@@ -99,7 +72,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: January 10, 1998
- * @version September 21, 2018
+ * @version December 12, 2023
  */
 public class WingGeom extends MDIApplication {
     private static final short  WIN_WIDTH = 640;    //  Application frame width & height.
@@ -139,32 +112,16 @@ public class WingGeom extends MDIApplication {
                     // Set the system look and feel to hide that hideous Java LAF.
                     AppUtilities.setSystemLAF();
 
+                    // MacOS X users like the menu bar to be at the top of the screen.
+                    // This does nothing on non-MacOS platforms.
+                    System.setProperty("apple.laf.useScreenMenuBar", "true");
+
                     //  Display splash screen at applications startup.
                     URL resource = WingGeom.class.getResource(RESBUNDLE.getString("splashScreenImg"));
-                    SplashScreen splash = new SplashScreen(resource, null, SplashScreen.ONE_SECOND * 4);
-
-                } catch (Throwable e) {
-                    e.printStackTrace();
-                    AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
-                            RESBUNDLE.getString("unexpectedMsg"), e);
-                    System.exit(0);
-                }
-            }
-        });
-
-        //  Now wait a second.
-        try {
-            Thread.sleep(SplashScreen.ONE_SECOND);
-        } catch (InterruptedException ignore) { }
-
-        //  Then create the main application window.
-        SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                try {
+                    new SplashScreen(resource, null, SplashScreen.ONE_SECOND * 4);
 
                     // Create an instance of our application.
-                    WingGeom application = new WingGeom();
+                    new WingGeom();
 
                 } catch (ParamException e) {
                     e.printStackTrace();
@@ -179,6 +136,12 @@ public class WingGeom extends MDIApplication {
                     System.exit(0);
 
                 } catch (Exception e) {
+                    e.printStackTrace();
+                    AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+                            RESBUNDLE.getString("unexpectedMsg"), e);
+                    System.exit(0);
+                    
+                } catch (Throwable e) {
                     e.printStackTrace();
                     AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
                             RESBUNDLE.getString("unexpectedMsg"), e);
@@ -199,12 +162,24 @@ public class WingGeom extends MDIApplication {
     public WingGeom() throws Exception {
         super(RESBUNDLE.getString("appName"));
 
+        // Add an open files handler for MacOS.
+        setOpenFileHandler(new OpenFilesHandler() {
+            @Override
+            public void openFiles(OpenFilesEvent e) {
+                //  Loop over the files to be opened and open each in turn.
+                List<File> files = e.getFiles();
+                for (File file : files) {
+                    openFile(file);
+                }
+            }
+        });
+        
         //  Extract the help files from this application's JAR file into a temporary directory
         //  so that they can be accessed by a web browser.
         _helpBase = extractHelpFiles();
 
         //  Create a quit listener that deletes our help files which have been saved off.
-        this.addQuitListener(new QuitListener() {
+        addQuitListener(new QuitListener() {
             @Override
             public boolean quit() {
                 //  Delete the temporary directory created earlier.
@@ -220,11 +195,11 @@ public class WingGeom extends MDIApplication {
         //  Cause the application to stay open when the last window is closed under MacOS.
         //  When the last window is closed, a menu bar will remain for the application with no
         //  window open.  This is standard MacOS behavior and will do nothing on other platforms.
-        super.setFramelessJMenuBar(menuBar);
+        setFramelessJMenuBar(menuBar);
 
         //  Create a main window frame for this application.
         AppWindow window = new AppWindow();
-        this.addWindow(window);
+        addWindow(window);
         window.setVisible(true);
 
     }
@@ -276,7 +251,7 @@ public class WingGeom extends MDIApplication {
 
             // Create an empty instance of this application's window.
             window = new AppWindow();
-            this.addWindow(window);
+            addWindow(window);
             window.setVisible(true);
 
         } catch (ParamException e) {
@@ -330,6 +305,55 @@ public class WingGeom extends MDIApplication {
     }
 
     /**
+     * Open the specified file in either the top window (if it is empty) or a new window.
+     * 
+     * @param theFile The file to be opened and read in.
+     */
+    private void openFile(File theFile) {
+        try {
+            AppWindow topWindow = (AppWindow) getTopWindow();
+            AppWindow window;
+
+            //  Is the top-window empty?
+            if (nonNull(topWindow) && topWindow.isEmpty()) {
+                //  The top window is empty. Use it.
+                window = topWindow;
+            } else
+                //  Create a new application window and read in the file.
+                window = new AppWindow();
+
+            //  Read in the file.
+            window.readFile(theFile);
+
+            if (topWindow != window) {
+                //  Display the new window.
+                addWindow(window);
+                window.setVisible(true);
+            }
+
+        } catch (ParamException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramErrorTitle"),
+                    JOptionPane.ERROR_MESSAGE);
+
+        } catch (MalformedURLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramDispErrorTitle"),
+                    JOptionPane.ERROR_MESSAGE);
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(null, e.toString(), RESBUNDLE.getString("ioErrorTitle"),
+                    JOptionPane.ERROR_MESSAGE);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+                    RESBUNDLE.getString("unexpectedMsg"), e);
+        }
+         
+    }
+    
+    /**
      * Handle the user choosing "Open..." from the File menu.
      *
      * @param event The event that caused this method to be called. Ignored.
@@ -338,56 +362,17 @@ public class WingGeom extends MDIApplication {
 
         AppWindow topWindow = (AppWindow)getTopWindow();
         String dir = null, name = null;
-        if (topWindow != null) {
+        if (nonNull(topWindow)) {
             //  Is there already a directory to prompt the user with.
             File oldFile = MacOSUtilities.getProxyIcon(topWindow);
-            if (oldFile != null)
+            if (nonNull(oldFile))
                 dir = oldFile.getParent();
         }
         ExtFilenameFilter fnFilter = new ExtFilenameFilter(RESBUNDLE.getString("extension"));
         String msg = RESBUNDLE.getString("fileDialogLoad");
         File theFile = AppUtilities.selectFile(topWindow, FileDialog.LOAD, msg, dir, name, fnFilter);
-        if (theFile != null) {
-            try {
-                AppWindow window;
-
-                //  Is the top-window empty?
-                if (topWindow != null && topWindow.isEmpty()) {
-                    //  The top window is empty. Use it.
-                    window = topWindow;
-                } else
-                    //  Create a new application window and read in the file.
-                    window = new AppWindow();
-
-                //  Read in the file.
-                window.readFile(theFile);
-
-                if (topWindow != window) {
-                    //  Display the new window.
-                    this.addWindow(window);
-                    window.setVisible(true);
-                }
-
-            } catch (ParamException e) {
-                e.printStackTrace();
-                JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramErrorTitle"),
-                        JOptionPane.ERROR_MESSAGE);
-
-            } catch (MalformedURLException e) {
-                e.printStackTrace();
-                JOptionPane.showMessageDialog(null, e.getMessage(), RESBUNDLE.getString("paramDispErrorTitle"),
-                        JOptionPane.ERROR_MESSAGE);
-
-            } catch (IOException e) {
-                JOptionPane.showMessageDialog(null, e.toString(), RESBUNDLE.getString("ioErrorTitle"),
-                        JOptionPane.ERROR_MESSAGE);
-
-            } catch (Exception e) {
-                e.printStackTrace();
-                AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
-                        RESBUNDLE.getString("unexpectedMsg"), e);
-            }
-        }
+        if (nonNull(theFile))
+            openFile(theFile);
     }
 
     /**
@@ -502,20 +487,21 @@ public class WingGeom extends MDIApplication {
 
         JMenu menu = AppUtilities.buildMenu(this, RESBUNDLE.getString("fileMenuText"), menuStrings);
         menuBar.add(menu);
-
-        //  Add a Quit menu item.
-        QuitJMenuItem quit = this.getQuitJMenuItem();
-        quit.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleQuit(e);
-            }
-        });
+        
+        //  Add a Quit menu item (if it isn't automatically present).
         if (!QuitJMenuItem.isAutomaticallyPresent()) {
             menu.addSeparator();
-            menu.add(quit);
+            menu.add(this.getQuitJMenuItem());
         }
-
+        
+        //  Add a Quit handler to ask the user if they want to save unsaved changes before quitting.
+        setQuitHandler(new QuitHandler() {
+            @Override
+            public void handleQuitRequestWith​(QuitEvent e, QuitResponse response) {
+                handleQuit(e, response);
+            }
+        });
+        
         // Set up the edit menu.
         menuStrings.clear();
         row = new String[3];
@@ -549,38 +535,36 @@ public class WingGeom extends MDIApplication {
 
         //  Create a Window's menu.
         if (windowsMenu) {
-            menu = this.newWindowsMenu(RESBUNDLE.getString("windowsMenuText"));
+            menu = newWindowsMenu(RESBUNDLE.getString("windowsMenuText"));
             menuBar.add(menu);
         }
 
-        //  Create an about menu item.
-        AboutJMenuItem about = createAboutMenuItem();
-
-        //  Create a "Help" menu for non-MacOS platforms.
+        //	Register an about menu item handler.
+        setAboutHandler(createAboutHandler());
+        
+        //  Create an about menu item (if not automatically present).
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
             //  Create Help menu.
             menu = new JMenu(RESBUNDLE.getString("helpMenuText"));
             menuBar.add(menu);
-
+            
             //  Add the "About" item to the Help menu.
-            menu.add(about);
+            menu.add(this.getAboutJMenuItem());
         }
-
+        
         return menuBar;
     }
 
     /**
-     * Create an about menu item for use in this application.
+     * Create an about handler for use in this application.
      * 
      * @return the about menu item for this application.
      */
-    @Override
-    public AboutJMenuItem createAboutMenuItem() {
+    public AboutHandler createAboutHandler() {
 
-        AboutJMenuItem about = this.getAboutJMenuItem();
-        about.addActionListener(new ActionListener() {
+        AboutHandler about = new AboutHandler() {
             @Override
-            public void actionPerformed(ActionEvent e) {
+            public void handleAbout​(AboutEvent e) {
 
                 //  Load in the application's icon image.
                 Icon appIcon = null;
@@ -592,7 +576,7 @@ public class WingGeom extends MDIApplication {
                     ex.printStackTrace();
                 }
 
-                if (appIcon == null)
+                if (isNull(appIcon))
                     //  Use a generic icon since this app can't read it's custom icon.
                     appIcon = UIManager.getIcon("OptionPane.informationIcon");
 
@@ -612,13 +596,17 @@ public class WingGeom extends MDIApplication {
                     public void hyperlinkUpdate(HyperlinkEvent e) {
                         if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
                             //  Display the selected URL in the default browser for this platform.
-                            BareBonesBrowserLaunch.openURL(e.getURL().toString());
+                            try {
+                                MDIApplication.browse(e.getURL().toURI());
+                            } catch (Exception err) {
+                                err.printStackTrace();
+                            }
                         }
                     }
                 });
                 f.setVisible(true);
             }
-        });
+        };
 
         return about;
     }
@@ -692,7 +680,6 @@ public class WingGeom extends MDIApplication {
             initParams();
 
             //  Display input boxes for all the parameters in this window.
-            int i = 0;
             List<String> pLabels = new ArrayList();
             pLabels.add("bw");
             pLabels.add("ARw");
@@ -758,7 +745,7 @@ public class WingGeom extends MDIApplication {
                 public boolean quit() {
                     isQuitting = true;
                     //  Are there any unsaved changes?
-                    if (MacOSUtilities.isMarkedModified(AppWindow.this)) {
+                    if (AppWindow.this.isVisible() &&  MacOSUtilities.isMarkedModified(AppWindow.this)) {
                         //  Ask the user what they want to do.
                         int option = showSaveChangesDialog();
                         if (option == JOptionPane.YES_OPTION) {
@@ -806,7 +793,7 @@ public class WingGeom extends MDIApplication {
         @Override
         public void setTitle(String title) {
             super.setTitle(title);
-            WingGeom.this.windowTitleChanged(this);
+            MDIApplication.windowTitleChanged(this);
         }
 
         /**

@@ -1,7 +1,7 @@
 /*
  *   ARVerifier - Verifies that Aspect Ratio inputs are reasonable.
  *
- *   Copyright (C) 1998-2016 by Joseph A. Huwaldt
+ *   Copyright (C) 1998-2023 by Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or

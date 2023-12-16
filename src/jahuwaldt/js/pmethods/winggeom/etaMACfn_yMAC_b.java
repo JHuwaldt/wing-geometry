@@ -1,7 +1,7 @@
 /*
 *   etaMACfn_yMAC_b - Method for calculating etaMAC as a function of yMAC and b.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2023 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -37,7 +37,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 6, 1999
-*  @version  April 26, 2009
+*  @version  December 16, 2023
 **/
 public class etaMACfn_yMAC_b extends AbstractParamMethod<Dimensionless> {
 
@@ -62,6 +62,7 @@ public class etaMACfn_yMAC_b extends AbstractParamMethod<Dimensionless> {
 	*                   [0=spanwise location of MAC (yMAC), 1=wing span (b)].
 	*  @return  Spanwise location of the MAC (Cbar) as a fraction of span (b).
 	**/
+    @Override
 	public Parameter<Dimensionless> calc( Parameter[] inputs ) {
 		Parameter yMAC = inputs[0];
 		Parameter b = inputs[1];

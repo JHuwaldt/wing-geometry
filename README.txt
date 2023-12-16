@@ -1,7 +1,7 @@
 README for:  Wing Geometry
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.7.1
-Date:  October 9, 2020
+Version:  1.7.2
+Date:  December 16, 2023
 Web site:  http://thehuwaldtfamily.org/java/Applications/WingGeom/WingGeometry.html
 
 
@@ -9,26 +9,26 @@ This Java program calculates parameters related to trapezoidal airplane wing geo
 
 Installation Instructions:
 
-MacOS X:
-You should have received this application as a compressed disk image file (WingGeometry_#.#.#_MacOSX.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Wing Geometry), this read me file (README.txt), and some license related legalese.
+MacOS:
+You should have received this application as a compressed disk image file (WingGeometry_#.#.#_MacOS.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (Wing Geometry), this readme file (README.txt), and some license related legalese.
 
-To install this program, simply drag the Wing Geometry icon to a convenient location on your hard drive. In MacOS X this is usually the "Applications" directory, but you are free to put it anywhere you want.
+To install this program, simply drag the Wing Geometry icon to a convenient location on your hard drive. In MacOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on MacOS X 10.10 or later right out of the box. No additional software required.
+The application file should work properly on MacOS 11.3 or later right out of the box. No additional software required.
 
 
 Windows:
-You will first have to make sure that you have the J2SE 1.7 or later installed on your computer.  If you do not, you can get it from:  http://java.sun.com
+You will first have to make sure that you have a Java 11 or later Java Runtime Environment (JRE) installed on your computer.  If you do not, you can get it from: https://www.java.com or an open source version from http://azul.com.
 
-You should have received this application as a ZIP archive file (WingGeometry_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named WinGeometry.jar, this read me file and some license information.
+You should have received this application as a ZIP archive file (WingGeometry_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named WinGeometry.jar, this readme file and some license information.
 
 To install this program, simply drag the WingGeometry.jar icon to a convenient location on your hard drive and double-click on it to start it.  It should work from anywhere.
 
 
 Linux (and many flavors of UNIX):
-You will first have to make sure that you have the J2SE 1.7 or later installed on your computer and on your search path.  If you do not, you can get it from:  http://java.sun.com
+You will first have to make sure that you have a Java 11 or later JRE installed on your computer and on your search path.  If you do not, you can get it from: https://www.java.com or an open source version from http://azul.com.
 
-You should have received this application as a compressed archive file (WingGeometry_#.#.#_Linux.tgz). After decompressing this file using "tar -xvzf WingGeometry_#.#.#_Linux.tgz", you will get a file named WingGeometry.jar, this read me file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
+You should have received this application as a compressed archive file (WingGeometry_#.#.#_Linux.tgz). After decompressing this file using "tar -xvzf WingGeometry_#.#.#_Linux.tgz", you will get a file named WingGeometry.jar, this readme file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
 
 java -jar WingGeometry.jar
 
@@ -36,6 +36,11 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.7.2 16-DEC-2023
+* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified MacOS application bundle to work better on modern versions of MacOS.
+* The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+
 Version: 1.7.1 09-OCT-2020
 * Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
 
@@ -78,7 +83,7 @@ Began tracking the revision history for this program. This release (1.0.1) was p
 
 Legal Notice:
 Wing Geometry is a program for calculating trapezoidal wing geometry parameters.
-Copyright (C) 1998-2020  Joseph A. Huwaldt
+Copyright (C) 1998-2023  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 

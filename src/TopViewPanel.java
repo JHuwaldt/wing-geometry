@@ -21,14 +21,7 @@
 
 import jahuwaldt.js.ParamTools.AutoParam;
 import jahuwaldt.tools.math.MathTools;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.Stroke;
+import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.GeneralPath;
 import java.awt.geom.Line2D;
@@ -46,7 +39,7 @@ import javax.swing.JPanel;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: January 15, 2006
- * @version September 21, 2018
+ * @version December 16, 2023
  */
 public class TopViewPanel extends JPanel implements Observer {
 
@@ -382,7 +375,7 @@ public class TopViewPanel extends JPanel implements Observer {
     private void drawScaleFactor(Graphics2D g2, Dimension size) {
 
         int w = size.width;
-        int h = size.height;
+        //int h = size.height;
         String drawScale = MessageFormat.format(resBundle.getString("topViewScale"), getScale());
 
         FontMetrics metrics = g2.getFontMetrics();

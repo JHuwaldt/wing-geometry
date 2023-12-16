@@ -1,7 +1,7 @@
 /*
 *   yMACfn_etaMAC_b - Method for calculating yMAC as a function of etaMAC and b.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2023 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,11 +22,9 @@
 package jahuwaldt.js.pmethods.winggeom;
 
 
-import javax.measure.quantity.Length;
-import javax.measure.unit.SI;
-
+import jahuwaldt.js.ParamTools.AbstractParamMethod;
 import jahuwaldt.js.param.Parameter;
-import jahuwaldt.js.ParamTools.*;
+import javax.measure.quantity.Length;
 
 
 /**
@@ -37,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 7, 1999
-*  @version  April 26, 2009
+*  @version  December 16, 2023
 **/
 public class yMACfn_etaMAC_b extends AbstractParamMethod<Length> {
 
@@ -63,6 +61,7 @@ public class yMACfn_etaMAC_b extends AbstractParamMethod<Length> {
 	*                   1=wing span (b)].
 	*  @return  Spanwise location of the MAC (Cbar) in base units of length.
 	**/
+    @Override
 	public Parameter<Length> calc( Parameter[] inputs ) {
 		Parameter etaMAC = inputs[0];
 		Parameter b = inputs[1];

@@ -1,7 +1,7 @@
 /*
 *   Sfn_b_AR - Method for calculating S as a function of b and AR.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2023 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,11 +22,9 @@
 package jahuwaldt.js.pmethods.winggeom;
 
 
-import javax.measure.quantity.Area;
-import javax.measure.unit.SI;
-
+import jahuwaldt.js.ParamTools.AbstractParamMethod;
 import jahuwaldt.js.param.Parameter;
-import jahuwaldt.js.ParamTools.*;
+import javax.measure.quantity.Area;
 
 
 /**
@@ -37,7 +35,7 @@ import jahuwaldt.js.ParamTools.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 6, 1999
-*  @version  April 26, 2009
+*  @version  December 16, 2023
 **/
 public class Sfn_b_AR extends AbstractParamMethod<Area> {
 
@@ -62,6 +60,7 @@ public class Sfn_b_AR extends AbstractParamMethod<Area> {
 	*                  [0=planform span (b), 1=planform aspect ratio (AR)].
 	*  @return  Planform wing area (S) in square units of input wing span.
 	**/
+    @Override
 	public Parameter<Area> calc( Parameter[] inputs ) {
 		Parameter b = inputs[0];
 		Parameter AR = inputs[1];

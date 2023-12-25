@@ -112,7 +112,7 @@ public class WingGeom extends MDIApplication {
                     // Set the system look and feel to hide that hideous Java LAF.
                     AppUtilities.setSystemLAF();
 
-                    // MacOS X users like the menu bar to be at the top of the screen.
+                    // MacOS users like the menu bar to be at the top of the screen.
                     // This does nothing on non-MacOS platforms.
                     System.setProperty("apple.laf.useScreenMenuBar", "true");
 

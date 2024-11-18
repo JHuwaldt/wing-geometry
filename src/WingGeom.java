@@ -497,7 +497,7 @@ public class WingGeom extends MDIApplication {
         //  Add a Quit handler to ask the user if they want to save unsaved changes before quitting.
         setQuitHandler(new QuitHandler() {
             @Override
-            public void handleQuitRequestWith​(QuitEvent e, QuitResponse response) {
+            public void handleQuitRequestWith(QuitEvent e, QuitResponse response) {
                 handleQuit(e, response);
             }
         });
@@ -558,13 +558,13 @@ public class WingGeom extends MDIApplication {
     /**
      * Create an about handler for use in this application.
      * 
-     * @return the about menu item for this application.
+     * @return the about handler for this application.
      */
     public AboutHandler createAboutHandler() {
 
         AboutHandler about = new AboutHandler() {
             @Override
-            public void handleAbout​(AboutEvent e) {
+            public void handleAbout(AboutEvent e) {
 
                 //  Load in the application's icon image.
                 Icon appIcon = null;

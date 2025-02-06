@@ -1,7 +1,7 @@
 README for:  Wing Geometry
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.7.2
-Date:  December 16, 2023
+Version:  1.7.2b
+Date:  February 5, 2025
 Web site:  http://thehuwaldtfamily.org/java/Applications/WingGeom/WingGeometry.html
 
 
@@ -14,7 +14,16 @@ You should have received this application as a compressed disk image file (WingG
 
 To install this program, simply drag the Wing Geometry icon to a convenient location on your hard drive. In MacOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on MacOS 11.3 or later right out of the box. No additional software required.
+The application file should work properly on MacOS 14.5 and later right out of the box. No additional software required (you do not need to have Java installed).
+
+On MacOS the security settings will prevent you from being able to run this program since it was downloaded from the internet and is does not have an Apple Developer ID signature (I am not an "identified developer").  After trying to run it the first time and dismissing the warnings, you will need to do the following:
+
+1) Open System Preferences
+2) Open Security & Privacy
+3) Scroll down to "Security"
+4) Find a message saying that Wing Geometry was prevented from running because it is from an unknown developer and click the "Run Anyway" button.
+
+You should be able to run Wing Geometry from then on.
 
 
 Windows:
@@ -36,6 +45,9 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.7.2b 05-FEB-2025
+* Fixed a problem with running on MacOS 15.1. No change to any other OS versions.
+
 Version: 1.7.2 16-DEC-2023
 * Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
 * Modified MacOS application bundle to work better on modern versions of MacOS.
@@ -83,7 +95,7 @@ Began tracking the revision history for this program. This release (1.0.1) was p
 
 Legal Notice:
 Wing Geometry is a program for calculating trapezoidal wing geometry parameters.
-Copyright (C) 1998-2023  Joseph A. Huwaldt
+Copyright (C) 1998-2025  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="WingGeometry" default="install" basedir=".">
     <property name="dispName" value="Wing Geometry"/> <!-- Application display name-->
-    <property name="version" value="1.7.2"/> <!-- MacOS version string -->
+    <property name="version" value="1.7.2b"/> <!-- MacOS version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->
@@ -108,6 +108,11 @@
         <mkdir dir="${basedir}/${dist}/${application.jre}/${jre_name}"/>
         <exec executable="cp">
             <arg line="-R ${jre_src}/${jre_name} &quot;${basedir}/${dist}/${application.jre}&quot;"/>
+        </exec>
+        
+        <!-- Ad hoc sign the executable -->
+        <exec executable="/usr/bin/codesign">
+            <arg line="--force --deep -s - &quot;${dist}/${dispName}.app&quot;"/>
         </exec>
         
     </target>

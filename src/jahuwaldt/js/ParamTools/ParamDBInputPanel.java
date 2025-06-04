@@ -1,7 +1,7 @@
 /*
  *   ParamDBInputPanel - Panel that neatly displays ParamInput boxes.
  *
- *   Copyright (C) 1998-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 1998-2025, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -38,7 +38,7 @@ import javax.swing.JPanel;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: November 23, 1997
- * @version March 28, 2016
+ * @version May 16, 2025
  */
 public class ParamDBInputPanel extends JPanel {
 
@@ -72,15 +72,18 @@ public class ParamDBInputPanel extends JPanel {
 
         //  Set up for grid layout.
         GridBagConstraints constraints = new GridBagConstraints();
-
+        
         //  If we don't have parameter labels indicating order, get an iterator that
         //  will deliver parameters in an arbitrary order.
         Iterator<Param<?>> iterator = null;
-        if (pLabels == null)
+        int size;
+        if (pLabels == null) {
             iterator = pdb.iterator();
-
+            size = pdb.size();
+        } else
+            size = pLabels.size();
+        
         //  Loop over elements in database, placing each one in this container.
-        int size = pdb.size();
         for (int i = 0; i < size; ++i) {
             buildConstraints(constraints, xPos, yPos, 1, 1, 100 / columns, 10);
             constraints.fill = GridBagConstraints.BOTH;     //  How the component should fill cell.

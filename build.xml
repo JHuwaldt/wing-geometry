@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="WingGeometry" default="install" basedir=".">
     <property name="dispName" value="Wing Geometry"/> <!-- Application display name-->
-    <property name="version" value="1.7.2b"/> <!-- MacOS version string -->
+    <property name="version" value="1.7.2c"/> <!-- MacOS version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->
@@ -71,7 +71,7 @@
                 shortname="${dispName}"
                 signature="${dispName}"
                 usejavaxkey="true"
-                stubfile="${resources_macosx}/universalJavaApplicationStub"
+                stubfile="${resources_macosx}/NativeJavaApplicationStub"
                 mainclass="WingGeom"
                 jar="${jars}/${ant.project.name}.jar"
                 icon="${resources_macosx}/${ant.project.name}.icns"

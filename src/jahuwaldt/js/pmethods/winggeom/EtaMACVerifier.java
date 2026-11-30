@@ -1,7 +1,7 @@
 /*
  *   EtaMACVerifier - Verifies that values of etaMAC are reasonable.
  *
- *   Copyright (C) 1998-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 1998-2026, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -34,7 +34,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: October 6, 1998
- * @version March 26, 2016
+ * @version November 30, 2026
  */
 @SuppressWarnings("serial")
 public class EtaMACVerifier implements ParamVerifier {
@@ -54,13 +54,16 @@ public class EtaMACVerifier implements ParamVerifier {
     public Parameter check(Component root, Parameter value) {
         Parameter outValue = value;
 
-        if (outValue.getValue() < 1. / 3.) {
+        //  Compare as a plain ratio, so the check also works if the value is displayed as a percent.
+        double eta = value.doubleValue(Dimensionless.UNIT);
+
+        if (eta < 1. / 3.) {
             outValue = Parameter.valueOf(1. / 3., Dimensionless.UNIT);
             JOptionPane.showMessageDialog(root, "Spanwise Location of the MAC must be greater than 1/3.",
                     "Out of Range",
                     JOptionPane.ERROR_MESSAGE);
 
-        } else if (outValue.getValue() > 2. / 3.) {
+        } else if (eta > 2. / 3.) {
             outValue = Parameter.valueOf(2. / 3., Dimensionless.UNIT);
             JOptionPane.showMessageDialog(root, "Spanwise Location of the MAC must be less than 2/3.",
                     "Out of Range",

@@ -1,7 +1,7 @@
 /*
  *  TopViewPanel  -- A panel that draws a 2D view (planform) of the wing geometry.
  *
- *  Copyright (C) 2006-2018, Joseph A. Huwaldt
+ *  Copyright (C) 2006-2026, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -39,7 +39,7 @@ import javax.swing.JPanel;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: January 15, 2006
- * @version December 16, 2023
+ * @version November 30, 2026
  */
 public class TopViewPanel extends JPanel implements Observer {
 
@@ -451,7 +451,7 @@ public class TopViewPanel extends JPanel implements Observer {
 
         float sweep = getSweepLE();
         float xtLE = (float)(getSpanLength()/2*Math.tan(sweep));
-        float xtTE = xtLE+getCrLength();
+        float xtTE = xtLE+getCtLength();    //  Tip trailing edge: uses the TIP chord.
         if (xtTE>yMax)
             yMax = xtTE;
 

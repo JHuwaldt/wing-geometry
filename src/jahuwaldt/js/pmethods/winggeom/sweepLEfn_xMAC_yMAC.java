@@ -1,7 +1,7 @@
 /*
  *  sweepLEfn_xMAC_yMAC - Method for calculating LE sweep as a function of xMAC and yMAC.
  *
- *   Copyright (C) 1998-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 1998-2026, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -33,7 +33,7 @@ import javax.measure.unit.SI;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: February 7, 1999
- * @version March 26, 2016
+ * @version November 30, 2026
  */
 @SuppressWarnings("serial")
 public class sweepLEfn_xMAC_yMAC extends AbstractParamMethod<Angle> {
@@ -63,8 +63,9 @@ public class sweepLEfn_xMAC_yMAC extends AbstractParamMethod<Angle> {
      */
     @Override
     public Parameter<Angle> calc(Parameter[] inputs) {
-        double xMAC = inputs[0].getValue();
-        double yMAC = inputs[1].getValue();
+        //  Convert both to the same unit first; the two parameters may be displayed in different units.
+        double xMAC = inputs[0].doubleValue(SI.METER);
+        double yMAC = inputs[1].doubleValue(SI.METER);
         double sweepLE = Math.atan(xMAC / yMAC);
         return Parameter.valueOf(sweepLE, SI.RADIAN);
     }

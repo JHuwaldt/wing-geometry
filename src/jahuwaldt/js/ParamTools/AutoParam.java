@@ -1,7 +1,7 @@
 /*
  *   AutoParam - An automatically updating parameter object.
  *
- *   Copyright (C) 1998-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 1998-2026, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -47,7 +47,7 @@ import javax.measure.unit.Unit;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: January 13, 1998
- * @version March 26, 2016
+ * @version November 30, 2026
  * @see ParamDatabase
  * @param <Q> The Quantity (unit type) for this parameter.
  */
@@ -317,6 +317,14 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
 
             if (_currMethod != null)
                 clearCurrMethod();          //  Clear the current method, if it exists.
+
+            //  clearCurrMethod() broke the links to the input parameters. An auto-calculated
+            //  parameter must stay linked to them (to all of its methods' inputs, now that it has
+            //  no current method) or it would never hear that it can be calculated again. This
+            //  matters when a verifier rejects a value (returns NaN) and when a calculation
+            //  method returns NaN, both of which end up here.
+            if (!isManuallyInput())
+                linkToParents();
 
         }
 

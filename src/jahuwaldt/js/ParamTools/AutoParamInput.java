@@ -1,7 +1,7 @@
 /*
  *   AutoParamInput - Object used for entering AutoParam values using a text field.
  *
- *   Copyright (C) 1998-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 1998-2026, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -51,7 +51,7 @@ import javax.swing.undo.UndoableEdit;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: January 13, 1998
- * @version March 28, 2016
+ * @version December 4, 2026
  * @param <Q> The Quantity (unit type) for the parameter this input panel displays.
  */
 public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> implements Observer {
@@ -117,18 +117,30 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
     public void getInput() {
 
         //  Was a blank entered?
-        if (_theParam.isDefined()) {
-            String s = _theTField.getText();
-
-            if (s == null || s.equals("")) {
-                //  Make the parameter undefined, and manually input.
-                ((AutoParam<Q>)_theParam).makeManuallyInput();
-                _theParam.makeUndefined();
-                return;
-            }
+        String s = _theTField.getText();
+        boolean blank = (s == null || s.equals(""));
+        if (blank && _theParam.isDefined()) {
+            //  Make the parameter undefined, and manually input.
+            ((AutoParam<Q>)_theParam).makeManuallyInput();
+            _theParam.makeUndefined();
+            return;
         }
 
         super.getInput();
+        
+        //  If something was entered but the parameter is now undefined, then the parameter's
+        //  verifier rejected the entry (returned NaN). If the parameter is auto-calculated, put
+        //  its calculated value back right away (if its inputs allow one), since the rejected
+        //  entry also made everything that depends on this parameter undefined.
+        AutoParam<Q> autoParam = (AutoParam<Q>)_theParam;
+        if (!blank && !autoParam.isDefined() && !autoParam.isManuallyInput()) {
+            try {
+                autoParam.makeAutoAndUpdate();
+            } catch (IllegalArgumentException e) {
+                //  It can't be calculated right now; leave it undefined (it stays linked to its inputs).
+            }
+            resetText();
+        }
     }
 
     /**

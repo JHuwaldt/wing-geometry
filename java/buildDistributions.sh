@@ -4,9 +4,11 @@
 # The MacOS distribution can only be created on a MacOS platform
 # but this can be commented out for running this on other platforms.
 
-# The Source distribution can only be created on the original developer's
-# system since the SVN repository is not public.  Comment that section out
-# to run this script on your system.
+# The Source distribution is made from the Git repository (java/ and
+# shared/resources/ at HEAD), so commit your changes first.
+
+# Folder holding the original developer's third-party sources.
+MYJAVALIB=../../Java/MyJavaLib
 
 # Build the windows distribution.
 DEST_FILE_PFX="WingGeometry_Windows"
@@ -40,17 +42,17 @@ tar -cvzf dist/$DEST_FILE_PFX.tgz -C dist $DEST_FILE_PFX
 DEST_FILE_PFX="WingGeometry_Source"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR &>/dev/null
-svn export file:///Users/jhuwaldt/Programming/Repositories/WingGeometry/trunk/ $DEST_DIR
-rm -rf $DEST_DIR/art
+mkdir -p $DEST_DIR
+(cd .. && git archive HEAD java shared/resources) | tar -x -C $DEST_DIR
 mkdir $DEST_DIR/dist
 cp dist/WingGeometry.jar $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party
-cp -r ../MyJavaLib/JARs/jscience-4.3 $DEST_DIR/Third_Party/.
+cp -r $MYJAVALIB/JARs/jscience-4.3 $DEST_DIR/Third_Party/.
 rm -rf $DEST_DIR/Third_Party/jscience-4.3/api &>/dev/null
-cp -r ../MyJavaLib/JARs/JSR-275_0.9.4_mod $DEST_DIR/Third_Party/.
-cp -r ../MyJavaLib/NativeJavaApplicationStub $DEST_DIR/Third_Party/.
-cp -r ../MyJavaLib/universal_jre-main $DEST_DIR/Third_Party/.
-cp -r ../MyJavaLib/JarBundler-master $DEST_DIR/Third_Party/.
+cp -r $MYJAVALIB/JARs/JSR-275_0.9.4_mod $DEST_DIR/Third_Party/.
+cp -r $MYJAVALIB/NativeJavaApplicationStub $DEST_DIR/Third_Party/.
+cp -r $MYJAVALIB/universal_jre-main $DEST_DIR/Third_Party/.
+cp -r $MYJAVALIB/JarBundler-master $DEST_DIR/Third_Party/.
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -r $DEST_FILE_PFX $DEST_FILE_PFX

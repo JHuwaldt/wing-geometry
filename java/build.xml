@@ -8,13 +8,14 @@
     <property name="lib" location="lib"/> <!-- local libraries linked against -->
     <property name="dist" value="dist"/> <!-- build product location -->
     <property name="resources" location="resources"/> <!-- location of general java resources -->
+    <property name="shared_resources" location="../shared/resources"/> <!-- resources shared with the Swift version (help pages) -->
     <property name="resources_macosx" location="resources_macosx"/> <!-- location of MacOS specific resources -->
     <property name="compile.debug" value="false"/>
     <property name="application.resources" value="${dist}/${dispName}.app/Contents/Resources"/>
     <property name="application.jre" value="${dispName}.app/Contents/jre"/>
     <property name="jarbundler.jar" value="jarbundler/jarbundler-3.4.0-SNAPSHOT.jar"/>
     <property name="jre_name" value="universal-11.jre"/>
-    <property name="jre_src" location="../MyJavaLib/universal_jre-main"/>
+    <property name="jre_src" location="../../Java/MyJavaLib/universal_jre-main"/>
     <tstamp>
         <format property="this_year" pattern="yyyy"/>
     </tstamp>
@@ -51,6 +52,7 @@
             <zipgroupfileset refid="lib.jars"/>
             <!-- Inject resources -->
             <fileset dir="${resources}/" excludes="${resources}/Manifest"/>
+            <fileset dir="${shared_resources}/"/>
             <fileset dir="${src}/" excludes="*/.java"/>
         </jar>
     </target>

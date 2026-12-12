@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0.6" y2="1">
+    <stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#0B2A7A"/>
+  </linearGradient>
+  <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9DBFF"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#6FA8FF" stop-opacity="0.55"/><stop offset="1" stop-color="#6FA8FF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+    <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#04163F" flood-opacity="0.45"/>
+  </filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<rect width="1024" height="1024" fill="url(#glow)"/>
+<g stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="3">
+  <path d="M0 192H1024M0 320H1024M0 448H1024M0 576H1024M0 704H1024M0 832H1024"/>
+  <path d="M192 0V1024M320 0V1024M448 0V1024M576 0V1024M704 0V1024M832 0V1024"/>
+</g>
+<!-- span dimension -->
+<g stroke="#FFC83D" stroke-width="10" stroke-linecap="round" fill="none">
+  <path d="M170 292H854"/>
+  <path d="M170 262V322M854 262V322"/>
+  <path d="M170 292l30-20M170 292l30 20M854 292l-30-20M854 292l-30 20"/>
+</g>
+<!-- wing -->
+<g filter="url(#sh)">
+  <path d="M512 380 L170 640 L170 704 L512 620 L854 704 L854 640 Z" fill="url(#wing)" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+</g>
+<!-- fuselage -->
+<rect x="480" y="330" width="64" height="400" rx="32" fill="#FFFFFF" opacity="0.95" filter="url(#sh)"/>
+<rect x="498" y="360" width="28" height="60" rx="14" fill="#2F7BFF" opacity="0.55"/>
+<!-- quarter chord + chord lines -->
+<g stroke="#2F7BFF" stroke-width="6" stroke-opacity="0.75" stroke-linecap="round" fill="none">
+  <path d="M170 656 L512 440 L854 656" stroke-dasharray="2 18"/>
+  <path d="M290 549 V675M734 549 V675" stroke-dasharray="2 16"/>
+</g>
+<circle cx="512" cy="440" r="14" fill="#FFC83D"/>
+</svg>

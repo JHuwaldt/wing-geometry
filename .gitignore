@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Java (Ant and NetBeans build output)
+java/bin/
+java/jars/
+java/build/
+java/dist/
+java/nbdist/
+java/nbproject/private/
+*.profraw
+
+# Swift / Xcode
+xcuserdata/
+.build/
+DerivedData/
+*.xcuserstate

@@ -1,0 +1,142 @@
+import SwiftUI
+import ParamTools
+import WingGeom
+
+/// One parameter: symbol, text field, unit menu, "Manually Input" check box and Help button.
+/// (Java: `AutoParamInput`.)
+struct ParamRowView: View {
+    @ObservedObject var param: Param
+    let document: WingDocument
+    /// Shows an alert (title, message).
+    let report: (String, String) -> Void
+
+    @Environment(\.undoManager) private var undoManager
+    @State private var text = ""
+    @State private var lastValid = ""
+    @State private var showHelp = false
+    @FocusState private var focused: Bool
+
+    private let format = GeneralNumberFormat()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                ParamSymbols.label(for: param.label)
+                    .frame(minWidth: 40, alignment: .trailing)
+                Text("=")
+                TextField("", text: $text)
+                    .textFieldStyle(.roundedBorder)
+                    .multilineTextAlignment(.trailing)
+                    .focused($focused)
+                    .onSubmit { commit() }
+                    .onChange(of: focused) { isFocused in
+                        if !isFocused { commit() }
+                    }
+                    .onChange(of: text) { newText in
+                        if format.isAcceptablePartial(newText) { lastValid = newText } else { text = lastValid }
+                    }
+                    #if os(iOS)
+                    .keyboardType(.numbersAndPunctuation)
+                    #endif
+                unitView
+            }
+            HStack(spacing: 6) {
+                manualToggle
+                Spacer()
+                if let page = param.helpPage {
+                    Button { showHelp = true } label: {
+                        Image(systemName: "questionmark.circle")
+                            .font(.system(size: 15))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Help")
+                    .help("Displays information/help on this parameter.")
+                    .sheet(isPresented: $showHelp) {
+                        HelpSheet(title: param.summary ?? param.label, page: page)
+                    }
+                }
+            }
+        }
+        .help(param.summary ?? "")
+        .onAppear { resetText() }
+        .onChange(of: param.value) { _ in resetText() }
+        .onChange(of: param.unit) { _ in resetText() }
+    }
+
+    // MARK: Pieces
+
+    @ViewBuilder private var unitView: some View {
+        if param.availableUnits.count > 1 {
+            Picker("", selection: Binding(get: { param.unit }, set: { param.changeUnit(to: $0) })) {
+                ForEach(param.availableUnits, id: \.self) { unit in
+                    Text(unit.symbol).tag(unit)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .fixedSize()
+            .help("Used to change the units of the parameter.")
+        } else {
+            Text(param.unit.symbol)
+                .frame(minWidth: 20, alignment: .leading)
+        }
+    }
+
+    private var manualToggle: some View {
+        Toggle("Manually Input", isOn: Binding(get: { param.isManuallyInput }, set: { setManual($0) }))
+            .font(.caption2)
+            .disabled(param.isManualOnly)
+            #if os(macOS)
+            .toggleStyle(.checkbox)
+            #endif
+            .help("If checked, then the parameter is not auto-calculated.")
+    }
+
+    // MARK: Behavior (Java: AutoParamInput.handleInput and friends)
+
+    private func resetText() {
+        text = param.value.map { format.string(from: $0) } ?? ""
+        lastValid = text
+    }
+
+    /// The user finished editing (Return, or focus left the field).
+    private func commit() {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+
+        if trimmed.isEmpty {                       // blank: becomes undefined and manual
+            if param.isDefined { apply(nil) } else { resetText() }
+            return
+        }
+        guard let entered = format.number(from: trimmed) else {
+            resetText()
+            return
+        }
+        // Only a real change counts: compare as the user sees the numbers, rounded to the display format.
+        if let old = param.value.map({ format.roundedToDisplay($0) }),
+           old == format.roundedToDisplay(entered) {
+            resetText()
+            return
+        }
+        apply(entered)
+    }
+
+    private func apply(_ value: Double?) {
+        do {
+            if let message = try document.enter(value, into: param, undoManager: undoManager) {
+                report("Out of Range", message)
+            }
+        } catch {
+            report("Update Error", error.localizedDescription)
+        }
+        resetText()
+    }
+
+    private func setManual(_ manual: Bool) {
+        do {
+            try document.setManual(manual, for: param, undoManager: undoManager)
+        } catch {
+            report("Update Error", error.localizedDescription)
+        }
+        resetText()
+    }
+}

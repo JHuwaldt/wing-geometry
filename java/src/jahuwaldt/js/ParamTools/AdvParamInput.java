@@ -80,8 +80,15 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
         Box hbox = Box.createHorizontalBox();
         add(hbox, BorderLayout.WEST);
         URL symbolURL = param.getSymbolURL();
+        Icon symbolIcon = param.getSymbolIcon();
         JLabel pLabel;
-        if (symbolURL == null) {
+        if (symbolIcon != null) {
+            //  Styled text symbol provided, so use that followed by the separator.
+            pLabel = new JLabel(symbolIcon, JLabel.RIGHT);
+            hbox.add(pLabel);
+            hbox.add(_separator);
+
+        } else if (symbolURL == null) {
             //  No graphic symbol, use text label.
             pLabel = new JLabel(param.getLabel(), JLabel.RIGHT);
             hbox.add(pLabel);

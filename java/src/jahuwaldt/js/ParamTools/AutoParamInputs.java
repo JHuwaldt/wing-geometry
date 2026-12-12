@@ -23,6 +23,7 @@ package jahuwaldt.js.ParamTools;
 
 import java.net.URL;
 import java.text.NumberFormat;
+import javax.swing.Icon;
 import javax.measure.quantity.Quantity;
 import javax.measure.unit.Unit;
 
@@ -57,6 +58,12 @@ public class AutoParamInputs<Q extends Quantity> {
      * URL to an image to optionally use in place of the text label string.
      */
     public URL symbolURL;
+
+    /**
+     * An icon (such as a SymbolIcon) to optionally use in place of the text label string.
+     * Takes precedence over symbolURL.
+     */
+    public Icon symbolIcon;
 
     /**
      * The current units associated with this parameter.

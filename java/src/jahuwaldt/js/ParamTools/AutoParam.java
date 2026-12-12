@@ -198,6 +198,7 @@ public class AutoParam<Q extends Quantity> extends AdvParam<Q> implements Observ
     public AutoParam(AutoParamInputs<Q> inputs) throws IllegalArgumentException,
             ConversionException {
         super(inputs.label, inputs.symbolURL, inputs.theUnits);
+        setSymbolIcon(inputs.symbolIcon);
 
         if (inputs.label == null || inputs.label.length() == 0)
             throw new IllegalArgumentException(RESOURCES.getString("noLabelErr"));

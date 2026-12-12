@@ -24,6 +24,7 @@ package jahuwaldt.js.ParamTools;
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.util.HelpSystem;
 import java.net.URL;
+import javax.swing.Icon;
 import javax.measure.quantity.Quantity;
 import javax.measure.unit.Unit;
 
@@ -52,6 +53,12 @@ public class AdvParam<Q extends Quantity> extends Param<Q> {
      * this parameter (like in a ParamInput panel).
      */
     private URL _symbolURL = null;
+
+    /**
+     * Icon (such as a SymbolIcon) to use as a symbol in place of the text label when
+     * displaying this parameter. Takes precedence over the symbol image URL.
+     */
+    private transient Icon _symbolIcon = null;
 
     /**
      * URL to an image file to use for the "help/info" button when displaying this
@@ -159,6 +166,26 @@ public class AdvParam<Q extends Quantity> extends Param<Q> {
      */
     public final URL getSymbolURL() {
         return _symbolURL;
+    }
+
+    /**
+     * Method to return the icon (such as a SymbolIcon) to use in place of the string
+     * label of this parameter.
+     *
+     * @return Returns the symbol icon or <code>null</code> if one is not defined.
+     */
+    public final Icon getSymbolIcon() {
+        return _symbolIcon;
+    }
+
+    /**
+     * Set the icon (such as a SymbolIcon) to use in place of the string label of this
+     * parameter. It takes precedence over the symbol image URL.
+     *
+     * @param icon The symbol icon. Pass <code>null</code> for none.
+     */
+    public final void setSymbolIcon(Icon icon) {
+        _symbolIcon = icon;
     }
 
     /**

@@ -876,7 +876,7 @@ public class WingGeom extends MDIApplication {
             //  Fill in the inputs data structure.
             inputs.label = "bw";
             inputs.desc = RESBUNDLE.getString("bwToolTip");
-            inputs.symbolURL = getResource("bwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("b", "w");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
             inputs.verifierMethod = new bVerifier();
@@ -896,7 +896,7 @@ public class WingGeom extends MDIApplication {
             //  ARw parameter
             inputs.label = "ARw";
             inputs.desc = RESBUNDLE.getString("ARwToolTip");
-            inputs.symbolURL = getResource("ARLabelImg");
+            inputs.symbolIcon = new SymbolIcon("AR", "w");
             inputs.theUnits = Dimensionless.UNIT;
             inputs.availUnits = null;
             inputs.verifierMethod = new ARVerifier();
@@ -912,7 +912,7 @@ public class WingGeom extends MDIApplication {
             //  Sw parameter
             inputs.label = "Sw";
             inputs.desc = RESBUNDLE.getString("SwToolTip");
-            inputs.symbolURL = getResource("SwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("S", "w");
             inputs.theUnits = NonSI.SQUARE_FOOT;
             inputs.availUnits = areaUnits;
             inputs.verifierMethod = new SVerifier();
@@ -926,7 +926,7 @@ public class WingGeom extends MDIApplication {
             //  Crw parameter
             inputs.label = "Crw";
             inputs.desc = RESBUNDLE.getString("CrwToolTip");
-            inputs.symbolURL = getResource("CrwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("c", "Rw");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
             inputs.verifierMethod = new ChordVerifier();
@@ -942,7 +942,7 @@ public class WingGeom extends MDIApplication {
             //  Ctw parameter
             inputs.label = "Ctw";
             inputs.desc = RESBUNDLE.getString("CtwToolTip");
-            inputs.symbolURL = getResource("CtwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("c", "Tw");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
             inputs.verifierMethod = new ChordVerifier();
@@ -956,7 +956,7 @@ public class WingGeom extends MDIApplication {
             //  Taper ratio parameter
             inputs.label = "taperw";
             inputs.desc = RESBUNDLE.getString("taperwToolTip");
-            inputs.symbolURL = getResource("taperwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("\u03BB", "w");
             inputs.theUnits = Dimensionless.UNIT;
             inputs.availUnits = null;
             inputs.verifierMethod = new taperVerifier();
@@ -973,7 +973,7 @@ public class WingGeom extends MDIApplication {
             //  MACw parameter
             inputs.label = "MACw";
             inputs.desc = RESBUNDLE.getString("MACwToolTip");
-            inputs.symbolURL = getResource("MACwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("c\u0304", "w");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
             inputs.verifierMethod = new ChordVerifier();
@@ -986,7 +986,7 @@ public class WingGeom extends MDIApplication {
             //  EtaMACw parameter
             inputs.label = "EtaMACw";
             inputs.desc = RESBUNDLE.getString("EtaMACwToolTip");
-            inputs.symbolURL = getResource("etaMACwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("\u03B7", "c\u0304w");
             inputs.theUnits = Dimensionless.UNIT;
             inputs.availUnits = null;
             inputs.verifierMethod = new EtaMACVerifier();
@@ -1000,7 +1000,7 @@ public class WingGeom extends MDIApplication {
             //  yMACw parameter
             inputs.label = "yMACw";
             inputs.desc = RESBUNDLE.getString("yMACwToolTip");
-            inputs.symbolURL = getResource("yMACwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("y", "c\u0304w");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
             inputs.verifierMethod = new yMACVerifier();
@@ -1014,7 +1014,7 @@ public class WingGeom extends MDIApplication {
             //  xMACw parameter
             inputs.label = "xMACw";
             inputs.desc = RESBUNDLE.getString("xMACwToolTip");
-            inputs.symbolURL = getResource("xMACwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("x", "c\u0304w");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
             inputs.verifierMethod = null;
@@ -1028,7 +1028,7 @@ public class WingGeom extends MDIApplication {
             //  xMAC4w parameter
             inputs.label = "xMAC4w";
             inputs.desc = RESBUNDLE.getString("xMAC4wToolTip");
-            inputs.symbolURL = getResource("xMAC4wLabelImg");
+            inputs.symbolIcon = new SymbolIcon("x", "c\u0304/4w");
             inputs.theUnits = NonSI.FOOT;
             inputs.availUnits = lengthUnits;
             inputs.verifierMethod = null;
@@ -1041,7 +1041,7 @@ public class WingGeom extends MDIApplication {
             //  SweepLEw parameter
             inputs.label = "SweepLEw";
             inputs.desc = RESBUNDLE.getString("SweepLEwToolTip");
-            inputs.symbolURL = getResource("sweepLEwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("\u039B", "LEw", true);
             inputs.theUnits = NonSI.DEGREE_ANGLE;
             inputs.availUnits = angularUnits;
             inputs.verifierMethod = null;
@@ -1056,7 +1056,7 @@ public class WingGeom extends MDIApplication {
             //  Sweep1/4cw parameter
             inputs.label = "Sweep1/4cw";
             inputs.desc = RESBUNDLE.getString("Sweep4cwToolTip");
-            inputs.symbolURL = getResource("sweep4wLabelImg");
+            inputs.symbolIcon = new SymbolIcon("\u039B", "c\u0304/4w", true);
             inputs.theUnits = NonSI.DEGREE_ANGLE;
             inputs.availUnits = angularUnits;
             inputs.verifierMethod = null;
@@ -1069,7 +1069,7 @@ public class WingGeom extends MDIApplication {
             //  SweepTEw parameter
             inputs.label = "SweepTEw";
             inputs.desc = RESBUNDLE.getString("SweepTEwToolTip");
-            inputs.symbolURL = getResource("sweeTEwLabelImg");
+            inputs.symbolIcon = new SymbolIcon("\u039B", "TEw", true);
             inputs.theUnits = NonSI.DEGREE_ANGLE;
             inputs.availUnits = angularUnits;
             inputs.verifierMethod = null;

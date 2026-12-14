@@ -32,6 +32,9 @@ public enum WgeomError: Error, LocalizedError {
 /// XMLParser rejects, so `init(data:)` wraps the text in a root element first.
 public struct WgeomFile: Equatable {
 
+    /// Labels that had a "w" on the end before the value was shared by all the wing types.
+    private static let renamed: Set<String> = ["Ctw", "SweepLEw", "Sweep1/4cw", "SweepTEw"]
+
     public struct Entry: Equatable {
         public var label: String
         public var value: Double
@@ -101,7 +104,9 @@ public struct WgeomFile: Equatable {
                     parser.abortParsing()
                     return
                 }
-                let entry = Entry(label: label, value: number, unit: attributeDict["unit"] ?? "")
+                // Files written before these were shared by all the wing types have a
+                // "w" on the end of the label.
+                let entry = Entry(label: WgeomFile.renamed.contains(label) ? String(label.dropLast()) : label, value: number, unit: attributeDict["unit"] ?? "")
                 switch section {
                 case .inputs:  inputs.append(entry)
                 case .outputs: outputs.append(entry)

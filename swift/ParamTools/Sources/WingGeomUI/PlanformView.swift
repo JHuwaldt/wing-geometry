@@ -60,7 +60,7 @@ extension PlanformView {
     /// The drawing for one wing document.
     init(document: WingDocument) {
         let db = document.database
-        self.init(rootChord: db["Crw"]!, tipChord: db["Ctw"]!, span: db["bw"]!, sweepLE: db["SweepLEw"]!,
+        self.init(rootChord: db["Crw"]!, tipChord: db["Ct"]!, span: db["bw"]!, sweepLE: db["SweepLE"]!,
                   database: db)
     }
 }

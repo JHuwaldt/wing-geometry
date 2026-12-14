@@ -5,8 +5,8 @@ import ParamTools
 /// Tests the real wing database (`WingDatabase.make()`): all 34 methods wired as in the Java app.
 /// Default units are feet / square feet / degrees, so the plain numbers below are in those units.
 ///
-/// The reference wing: bw = 10, Crw = 2, Ctw = 1  =>  taperw = 1/2, Sw = 15, ARw = 20/3,
-/// MACw = 14/9, EtaMACw = 4/9, yMACw = 20/9; with SweepLEw = 30°, (1-taper)/(1+taper)/AR = 1/20.
+/// The reference wing: bw = 10, Crw = 2, Ct = 1  =>  taperw = 1/2, Sw = 15, ARw = 20/3,
+/// MACw = 14/9, EtaMACw = 4/9, yMACw = 20/9; with SweepLE = 30°, (1-taper)/(1+taper)/AR = 1/20.
 final class WingNetworkTests: XCTestCase {
 
     private struct Wing {
@@ -30,7 +30,7 @@ final class WingNetworkTests: XCTestCase {
         let w = try makeWing()
         try w["bw"].enter(10)
         try w["Crw"].enter(2)
-        try w["Ctw"].enter(1)
+        try w["Ct"].enter(1)
         try w["taperw"].enter(0.5)
 
         XCTAssertEqual(try val(w["Sw"]), 15, accuracy: 1e-9)
@@ -39,10 +39,10 @@ final class WingNetworkTests: XCTestCase {
         XCTAssertEqual(try val(w["EtaMACw"]), 4.0 / 9.0, accuracy: 1e-9)
 
         // A leading-edge sweep then fixes the other two sweeps.
-        try w["SweepLEw"].enter(30)
+        try w["SweepLE"].enter(30)
         let tanLE = tan(30 * deg)
-        XCTAssertEqual(try val(w["Sweep1/4cw"]), atan(tanLE - 0.05) / deg, accuracy: 1e-9)
-        XCTAssertEqual(try val(w["SweepTEw"]), atan(tanLE - 0.20) / deg, accuracy: 1e-9)
+        XCTAssertEqual(try val(w["Sweep1/4c"]), atan(tanLE - 0.05) / deg, accuracy: 1e-9)
+        XCTAssertEqual(try val(w["SweepTE"]), atan(tanLE - 0.20) / deg, accuracy: 1e-9)
     }
 
     func testSameWingFromAreaSpanAndTaper() throws {
@@ -52,7 +52,7 @@ final class WingNetworkTests: XCTestCase {
         try w["taperw"].enter(0.5)
 
         XCTAssertEqual(try val(w["Crw"]), 2, accuracy: 1e-9)
-        XCTAssertEqual(try val(w["Ctw"]), 1, accuracy: 1e-9)
+        XCTAssertEqual(try val(w["Ct"]), 1, accuracy: 1e-9)
         XCTAssertEqual(try val(w["ARw"]), 20.0 / 3.0, accuracy: 1e-9)
         XCTAssertEqual(try val(w["MACw"]), 14.0 / 9.0, accuracy: 1e-9)
     }
@@ -61,14 +61,14 @@ final class WingNetworkTests: XCTestCase {
         let w = try makeWing()
         try w["bw"].enter(10)
         try w["Crw"].enter(2)
-        try w["Ctw"].enter(1)
+        try w["Ct"].enter(1)
         try w["taperw"].enter(0.5)
 
-        try w["Sweep1/4cw"].enter(20)
+        try w["Sweep1/4c"].enter(20)
 
         let le = atan(tan(20 * deg) + 0.05)
-        XCTAssertEqual(try val(w["SweepLEw"]), le / deg, accuracy: 1e-9)
-        XCTAssertEqual(try val(w["SweepTEw"]), atan(tan(le) - 0.20) / deg, accuracy: 1e-9)
+        XCTAssertEqual(try val(w["SweepLE"]), le / deg, accuracy: 1e-9)
+        XCTAssertEqual(try val(w["SweepTE"]), atan(tan(le) - 0.20) / deg, accuracy: 1e-9)
     }
 
     func testLeadingEdgeSweepFromMACPositionWithMixedUnits() throws {
@@ -77,14 +77,14 @@ final class WingNetworkTests: XCTestCase {
         try w["yMACw"].enter(20.0 / 9.0)                                    // feet
         try w["xMACw"].enter((20.0 / 9.0) * tan(30 * deg) * 0.3048)         // metres
 
-        XCTAssertEqual(try val(w["SweepLEw"]), 30, accuracy: 1e-6)
+        XCTAssertEqual(try val(w["SweepLE"]), 30, accuracy: 1e-6)
     }
 
     func testRemovingTheSpanUndefinesWhatDependsOnIt() throws {
         let w = try makeWing()
         try w["bw"].enter(10)
         try w["Crw"].enter(2)
-        try w["Ctw"].enter(1)
+        try w["Ct"].enter(1)
         try w["taperw"].enter(0.5)
         XCTAssertNotNil(w["Sw"].value)
         XCTAssertNotNil(w["yMACw"].value)
@@ -101,7 +101,7 @@ final class WingNetworkTests: XCTestCase {
         let w = try makeWing()
         try w["bw"].enter(10)
         try w["Crw"].enter(2)
-        try w["Ctw"].enter(1)
+        try w["Ct"].enter(1)
         try w["taperw"].enter(0.5)
 
         try w.db.clearAll()
@@ -119,7 +119,7 @@ final class WingNetworkTests: XCTestCase {
     func testTaperFromTheTwoChords() throws {
         let w = try makeWing()
         try w["Crw"].enter(2)
-        try w["Ctw"].enter(1)
+        try w["Ct"].enter(1)
 
         XCTAssertEqual(try val(w["taperw"]), 0.5, accuracy: 1e-12)
         XCTAssertEqual(try val(w["EtaMACw"]), 4.0 / 9.0, accuracy: 1e-9)
@@ -129,12 +129,12 @@ final class WingNetworkTests: XCTestCase {
         let w = try makeWing()
         let tanLE = tan(30 * deg)
         try w["ARw"].enter(20.0 / 3.0)
-        try w["SweepLEw"].enter(30)
-        try w["Sweep1/4cw"].enter(atan(tanLE - 0.05) / deg)
+        try w["SweepLE"].enter(30)
+        try w["Sweep1/4c"].enter(atan(tanLE - 0.05) / deg)
 
         XCTAssertEqual(try val(w["taperw"]), 0.5, accuracy: 1e-9)
         XCTAssertEqual(try val(w["EtaMACw"]), 4.0 / 9.0, accuracy: 1e-9)
-        XCTAssertEqual(try val(w["SweepTEw"]), atan(tanLE - 0.20) / deg, accuracy: 1e-9)
+        XCTAssertEqual(try val(w["SweepTE"]), atan(tanLE - 0.20) / deg, accuracy: 1e-9)
     }
 
     func testImpossibleMeanChordLeavesTaperUndefinedInsteadOfFailing() throws {
@@ -148,7 +148,7 @@ final class WingNetworkTests: XCTestCase {
         let w = try makeWing()
         try w["bw"].enter(10)
         try w["taperw"].enter(0.5)
-        try w["SweepLEw"].enter(30)
+        try w["SweepLE"].enter(30)
         try w["Crw"].enter(2)
 
         let yMAC = 20.0 / 9.0
@@ -163,7 +163,7 @@ final class WingNetworkTests: XCTestCase {
         try w["xMAC4w"].enter(3)
         try w["Crw"].enter(2)
         try w["taperw"].enter(0.5)
-        try w["SweepLEw"].enter(30)
+        try w["SweepLE"].enter(30)
 
         let xMAC = 3 - 14.0 / 36.0
         XCTAssertEqual(try val(w["xMACw"]), xMAC, accuracy: 1e-9)
@@ -196,8 +196,8 @@ final class WingNetworkTests: XCTestCase {
         XCTAssertEqual(try w["Crw"].enter(-3), "Chord length's can't be negative!")
         XCTAssertEqual(try val(w["Crw"]), 1, accuracy: 1e-12)
 
-        XCTAssertNil(try w["Ctw"].enter(0), "a zero tip chord is allowed (pointed tip)")
-        XCTAssertEqual(try val(w["Ctw"]), 0, accuracy: 1e-12)
+        XCTAssertNil(try w["Ct"].enter(0), "a zero tip chord is allowed (pointed tip)")
+        XCTAssertEqual(try val(w["Ct"]), 0, accuracy: 1e-12)
     }
 
     func testTaperAndYMACVerifiers() throws {

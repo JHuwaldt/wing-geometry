@@ -23,6 +23,8 @@ commits ends with an `svn-revision:` line, and the `rel_*` tags mark the old rel
   its leading and trailing edges. Longitudinal locations are from the full wing apex.
 - **Wing Panel** (*p*): one half of the wing.
 
+The tip chord *ct* and the three sweep angles are the same for all three, so each is a single value shown on every tab.
+
 The tabs are linked both ways (see `java/src/WingParams.java`). The Swift version does not
 have the Exposed Wing and Wing Panel tabs yet.
 

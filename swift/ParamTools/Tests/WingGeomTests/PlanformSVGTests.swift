@@ -11,8 +11,8 @@ final class PlanformSVGTests: XCTestCase {
         let db = try WingDatabase.make()
         try db["bw"]!.enter(10)
         try db["Crw"]!.enter(2)
-        try db["Ctw"]!.enter(1)
-        try db["SweepLEw"]!.enter(30)
+        try db["Ct"]!.enter(1)
+        try db["SweepLE"]!.enter(30)
         return PlanformGeometry(database: db)
     }
 

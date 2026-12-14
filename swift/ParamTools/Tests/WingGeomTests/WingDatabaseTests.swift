@@ -14,9 +14,9 @@ final class WingDatabaseTests: XCTestCase {
     /// The Java adds each of the 34 method classes to exactly one parameter.
     func testEveryPortedMethodIsWiredExactlyOnce() throws {
         let expected: [String: Int] = [
-            "bw": 4, "ARw": 4, "Sw": 2, "Crw": 4, "Ctw": 2, "taperw": 5, "MACw": 1,
+            "bw": 4, "ARw": 4, "Sw": 2, "Crw": 4, "Ct": 2, "taperw": 5, "MACw": 1,
             "EtaMACw": 2, "yMACw": 2, "xMACw": 2, "xMAC4w": 1,
-            "SweepLEw": 3, "Sweep1/4cw": 1, "SweepTEw": 1,
+            "SweepLE": 3, "Sweep1/4c": 1, "SweepTE": 1,
         ]
         let db = try WingDatabase.make()
         for (label, count) in expected {
@@ -36,7 +36,7 @@ final class WingDatabaseTests: XCTestCase {
         XCTAssertTrue(sw.unit == UnitArea.squareFeet)
         XCTAssertEqual(sw.availableUnits.count, 4)               // ft², in², m², cm²
 
-        let le = try XCTUnwrap(db["SweepLEw"])
+        let le = try XCTUnwrap(db["SweepLE"])
         XCTAssertTrue(le.unit == UnitAngle.degrees)
         XCTAssertEqual(le.availableUnits.count, 2)               // degrees, radians
 
@@ -50,11 +50,11 @@ final class WingDatabaseTests: XCTestCase {
         XCTAssertEqual(db["bw"]?.summary, "Wing span from tip-to-tip.")
         XCTAssertEqual(db["bw"]?.helpPage, "bw.html")
         XCTAssertEqual(db["MACw"]?.helpPage, "Cbarw.html")          // MACw uses the Cbarw help page
-        XCTAssertEqual(db["Sweep1/4cw"]?.symbolName, "sweep4w")
+        XCTAssertEqual(db["Sweep1/4c"]?.symbolName, "sweep4")
     }
 
     func testWhichParametersHaveVerifiers() throws {
-        let guarded: Set<String> = ["bw", "ARw", "Sw", "Crw", "Ctw", "taperw", "MACw", "EtaMACw", "yMACw"]
+        let guarded: Set<String> = ["bw", "ARw", "Sw", "Crw", "Ct", "taperw", "MACw", "EtaMACw", "yMACw"]
         let db = try WingDatabase.make()
         for p in db {
             XCTAssertEqual(p.verifier != nil, guarded.contains(p.label), p.label)

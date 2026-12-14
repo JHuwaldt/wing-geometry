@@ -62,7 +62,7 @@ Each quantity is a parameter with an ordered list of methods, each a formula tak
 - A typed (manual) value is never recalculated. Over-specified inputs can therefore disagree.
 - Changes propagate through observers, in both directions around loops; propagation stops when a recalculated value is unchanged.
 - Verifiers run only on typed values. To keep a *calculated* value in range, reject the inputs in the method's `validInputs`.
-- Labels (`bw`, `Sweep1/4cw`, ...) are the keys in `.wgeom` files, so never rename them.
+- Labels (`bw`, `Sweep1/4c`, ...) are the keys in `.wgeom` files, so don't rename them without reading the old name too (both versions read `Ctw` as `Ct`, and `SweepLEw`, `Sweep1/4cw` and `SweepTEw` without the `w`).
 
 ## Java architecture
 
@@ -70,7 +70,7 @@ Each quantity is a parameter with an ordered list of methods, each a formula tak
 - `src/WingParams.java` declares every parameter, its methods and its help page. This is the place to add or relink a parameter; tooltips go in `resources/appStrings.properties`.
 - `src/jahuwaldt/js/ParamTools/` is the generic solver and its input widgets (`AutoParam` is the core). `src/jahuwaldt/js/pmethods/winggeom/` has one class per formula. The rest of `src/jahuwaldt/` is a general utility library.
 
-The three tabs share one `ParamDatabase`; labels end in `w` (full wing), `e` (exposed, outside a fuselage of width `Wf`) or `p` (one panel, half the wing). `Wf`, `xLEb` and `xTEb` are exposed-wing parameters without the suffix.
+The three tabs share one `ParamDatabase`; labels end in `w` (full wing), `e` (exposed, outside a fuselage of width `Wf`) or `p` (one panel, half the wing). `Wf`, `xLEb` and `xTEb` are exposed-wing parameters without the suffix. The tip chord `Ct` and the sweep angles `SweepLE`, `Sweep1/4c` and `SweepTE` have no suffix because they are the same for all three: one parameter each, shown on every tab.
 
 - Panel values are plain scaled copies of full-wing values, so the full wing does the solving.
 - `AutoParam.makeEquivalent` declares values that are the same quantity (e.g. `bw` and `bp`): typing one releases any other that was typed. A new direct link needs an entry in `WingParams.tieEquivalents`.
@@ -85,8 +85,29 @@ It is a line-by-line port: `WingDatabase.make()` mirrors the Full Wing part of `
 
 ## Save files
 
-Both versions read and write the same `.wgeom` XML, with typed values under `Inputs` and calculated ones under `Outputs`. Opening a file uses only the inputs. So the Swift version opens a Java file whose inputs are all Full Wing values, but rejects one with an Exposed Wing or Wing Panel input ("Parameter ... not found").
+Both versions read and write the same `.wgeom` XML, with typed values under `Inputs` and calculated ones under `Outputs`. Opening a file uses only the inputs.
 
 ## Help pages
 
-`shared/resources/help/` has one HTML page per parameter, with equations and diagrams as images in `images/`. Ant packs the folder into the jar and the Xcode project references it directly, so edit it there only. Page names don't always match labels: `MACw` is `Cbarw.html`, `EtaMACw` is `etaMACw.html` and `Sweep1/4cw` is `sweep4w.html`.
+`shared/resources/help/` has one HTML page per parameter, with equations and diagrams as images in `images/`. Ant packs the folder into the jar and the Xcode project references it directly, so edit it there only. Page names don't always match labels: `MACw` is `Cbarw.html`, `EtaMACw` is `etaMACw.html` and `Sweep1/4c` is `sweep4.html`.
+
+### Equation images
+
+The equation PNGs in `images/` are generated with LaTeX. Each is one equation between this preamble and postamble:
+
+```latex
+\documentclass{article}
+\usepackage{amssymb,amsmath}
+\usepackage{mathptmx}% Times Roman font
+\pagestyle{empty}
+\begin{document}
+\begin{displaymath}
+```
+
+```latex
+\end{displaymath}
+\newpage
+\end{document}
+```
+
+Each PNG stores its own source in text chunks: `LaTeXEquation`, `LaTeXPreamble`, `LaTeXPostamble`, `LaTexDviPngOptions` (`-T tight -z 9 -bg Transparent`) and `LaTeXPointSize` (18). To change one, read them (PIL's `Image.open(f).text`), edit the equation, run `latex`, then `dvipng` with those options plus `-D 130`, and save the text chunks back into the new PNG. The resolution is not stored; 130 reproduces the existing sizes.

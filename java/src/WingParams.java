@@ -47,7 +47,9 @@ import javax.swing.Icon;
  * <li>a single wing panel, which is half of the full wing (labels ending in "p").</li>
  * </ul>
  * Methods connect the sets in both directions, so a value entered in any one of them is
- * used by the others.
+ * used by the others. The tip chord ("Ct") and the sweep angles ("SweepLE",
+ * "Sweep1/4c" and "SweepTE") are the same for all three, so each of them is a single
+ * parameter shared by the tabs.
  *
  * @author Joseph A. Huwaldt, Date: December 11, 2026
  */
@@ -65,21 +67,21 @@ final class WingParams {
      * Full wing parameter labels in the order they are displayed.
      */
     static final List<String> FULL_LABELS = Collections.unmodifiableList(Arrays.asList(
-            "bw", "ARw", "Sw", "Crw", "Ctw", "taperw", "SweepLEw", "Sweep1/4cw", "SweepTEw",
+            "bw", "ARw", "Sw", "Crw", "Ct", "taperw", "SweepLE", "Sweep1/4c", "SweepTE",
             "MACw", "EtaMACw", "yMACw", "xMACw", "xMAC4w"));
 
     /**
      * Exposed wing parameter labels in the order they are displayed.
      */
     static final List<String> EXPOSED_LABELS = Collections.unmodifiableList(Arrays.asList(
-            "Wf", "be/2", "ARe", "Se", "Cb", "Cte", "tapere", "SweepLEe", "Sweep1/4ce", "SweepTEe",
+            "Wf", "be/2", "ARe", "Se", "Cb", "Ct", "tapere", "SweepLE", "Sweep1/4c", "SweepTE",
             "MACe", "EtaMACe", "yMACe", "xMACe", "xMAC4e", "xLEb", "xTEb"));
 
     /**
      * Wing panel parameter labels in the order they are displayed.
      */
     static final List<String> PANEL_LABELS = Collections.unmodifiableList(Arrays.asList(
-            "bp", "ARp", "Sp", "Crp", "Ctp", "taperp", "SweepLEp", "Sweep1/4cp", "SweepTEp",
+            "bp", "ARp", "Sp", "Crp", "Ct", "taperp", "SweepLE", "Sweep1/4c", "SweepTE",
             "MACp", "EtaMACp", "yMACp", "xMACp", "xMAC4p"));
 
     private static final Unit<?>[] AREA_UNITS = {
@@ -205,44 +207,45 @@ final class WingParams {
     private void fullWing() throws IOException {
         length("bw", "bwToolTip", symbol("b", "w"), new bVerifier(), "bw.html",
                 new bfn_S_AR("Sw", "ARw"),
-                new bfn_S_Cr_Ct("Sw", "Crw", "Ctw"),
-                new bfn_AR_Cr_Ct("ARw", "Crw", "Ctw"),
+                new bfn_S_Cr_Ct("Sw", "Crw", "Ct"),
+                new bfn_AR_Cr_Ct("ARw", "Crw", "Ct"),
                 new bfn_yMAC_etaMAC("yMACw", "EtaMACw"),
                 twice("bp"),
                 new bfn_bExpHalf_W("be/2", "Wf"));
 
         ratio("ARw", "ARwToolTip", symbol("AR", "w"), new ARVerifier(), "ARw.html",
                 new ARfn_b_S("bw", "Sw"),
-                new ARfn_b_Cr_Ct("bw", "Crw", "Ctw"),
-                new ARfn_sweepLE_sweep4_taper("SweepLEw", "Sweep1/4cw", "taperw"),
-                new ARfn_sweepLE_sweepTE_taper("SweepLEw", "SweepTEw", "taperw"),
+                new ARfn_b_Cr_Ct("bw", "Crw", "Ct"),
+                new ARfn_sweepLE_sweep4_taper("SweepLE", "Sweep1/4c", "taperw"),
+                new ARfn_sweepLE_sweepTE_taper("SweepLE", "SweepTE", "taperw"),
                 twice("ARp"));
 
         area("Sw", "SwToolTip", symbol("S", "w"), "Sw.html",
                 new Sfn_b_AR("bw", "ARw"),
-                new Sfn_b_Cr_Ct("bw", "Crw", "Ctw"),
+                new Sfn_b_Cr_Ct("bw", "Crw", "Ct"),
                 twice("Sp"));
 
         length("Crw", "CrwToolTip", symbol("c", "Rw"), new ChordVerifier(), "Crw.html",
-                new Crfn_S_b_Ct("Sw", "bw", "Ctw"),
-                new Crfn_taper_Ct("taperw", "Ctw"),
+                new Crfn_S_b_Ct("Sw", "bw", "Ct"),
+                new Crfn_taper_Ct("taperw", "Ct"),
                 new Crfn_S_b_taper("Sw", "bw", "taperw"),
                 new Crfn_Cbar_taper("MACw", "taperw"),
                 same("Crp"),
-                new Crfn_Cb_Ct_bExpHalf_W("Cb", "Cte", "be/2", "Wf"));
+                new Crfn_Cb_Ct_bExpHalf_W("Cb", "Ct", "be/2", "Wf"));
 
-        length("Ctw", "CtwToolTip", symbol("c", "Tw"), new ChordVerifier(), "Ctw.html",
+        //  The tip chord is the same for all the wing types, so there is only one.
+        length("Ct", "CtToolTip", symbol("c", "T"), new ChordVerifier(), "Ct.html",
                 new Ctfn_S_b_Cr("Sw", "bw", "Crw"),
                 new Ctfn_taper_Cr("taperw", "Crw"),
-                same("Ctp"),
-                same("Cte"));
+                new ScaledMethod<>(new Ctfn_S_b_Cr("Se", "be/2", "Cb"), 1, 1, 2),
+                new Ctfn_taper_Cr("tapere", "Cb"));
 
         ratio("taperw", "taperwToolTip", symbol("λ", "w"), new taperVerifier(), "taperw.html",
-                new taperfn_Cr_Ct("Crw", "Ctw"),
+                new taperfn_Cr_Ct("Crw", "Ct"),
                 new taperfn_Cr_Cbar("Crw", "MACw"),
                 new taperfn_etaMAC("EtaMACw"),
-                new taperfn_swpLE_swp4_AR("SweepLEw", "Sweep1/4cw", "ARw"),
-                new taperfn_swpLE_swpTE_AR("SweepLEw", "SweepTEw", "ARw"),
+                new taperfn_swpLE_swp4_AR("SweepLE", "Sweep1/4c", "ARw"),
+                new taperfn_swpLE_swpTE_AR("SweepLE", "SweepTE", "ARw"),
                 same("taperp"));
 
         length("MACw", "MACwToolTip", symbol("c̄", "w"), new ChordVerifier(), "Cbarw.html",
@@ -256,11 +259,11 @@ final class WingParams {
 
         length("yMACw", "yMACwToolTip", symbol("y", "c̄w"), new yMACVerifier(), "yMACw.html",
                 new yMACfn_etaMAC_b("EtaMACw", "bw"),
-                new yMACfn_xMAC_sweepLE("xMACw", "SweepLEw"),
+                new yMACfn_xMAC_sweepLE("xMACw", "SweepLE"),
                 same("yMACp"));
 
         length("xMACw", "xMACwToolTip", symbol("x", "c̄w"), null, "xMACw.html",
-                new xMACfn_yMAC_sweepLE("yMACw", "SweepLEw"),
+                new xMACfn_yMAC_sweepLE("yMACw", "SweepLE"),
                 new xMACfn_xMAC4_Cbar("xMAC4w", "MACw"),
                 same("xMACp"));
 
@@ -268,22 +271,23 @@ final class WingParams {
                 new xMAC4fn_xMAC_Cbar("xMACw", "MACw"),
                 same("xMAC4p"));
 
-        angle("SweepLEw", "SweepLEwToolTip", sweepSymbol("LEw"), "sweepLEw.html",
-                new sweepLEfn_sweep4_AR_taper("Sweep1/4cw", "ARw", "taperw"),
-                new sweepLEfn_sweepTE_AR_taper("SweepTEw", "ARw", "taperw"),
+        //  The sweep angles, like the tip chord, are the same for all the wing types.
+        angle("SweepLE", "SweepLEToolTip", sweepSymbol("LE"), "sweepLE.html",
+                new sweepLEfn_sweep4_AR_taper("Sweep1/4c", "ARw", "taperw"),
+                new sweepLEfn_sweepTE_AR_taper("SweepTE", "ARw", "taperw"),
                 new sweepLEfn_xMAC_yMAC("xMACw", "yMACw"),
-                same("SweepLEp"),
-                same("SweepLEe"));
+                new sweepLEfn_sweep4_AR_taper("Sweep1/4c", "ARe", "tapere"),
+                new sweepLEfn_sweepTE_AR_taper("SweepTE", "ARe", "tapere"),
+                new sweepLEfn_xMAC_yMAC("xMACe", "yMACe"),
+                new sweepLEfn_xLEb_W("xLEb", "Wf"));
 
-        angle("Sweep1/4cw", "Sweep4cwToolTip", sweepSymbol("c̄/4w"), "sweep4w.html",
-                new sweep4fn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw"),
-                same("Sweep1/4cp"),
-                same("Sweep1/4ce"));
+        angle("Sweep1/4c", "Sweep4cToolTip", sweepSymbol("c̄/4"), "sweep4.html",
+                new sweep4fn_sweepLE_AR_taper("SweepLE", "ARw", "taperw"),
+                new sweep4fn_sweepLE_AR_taper("SweepLE", "ARe", "tapere"));
 
-        angle("SweepTEw", "SweepTEwToolTip", sweepSymbol("TEw"), "sweepTEw.html",
-                new sweepTEfn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw"),
-                same("SweepTEp"),
-                same("SweepTEe"));
+        angle("SweepTE", "SweepTEToolTip", sweepSymbol("TE"), "sweepTE.html",
+                new sweepTEfn_sweepLE_AR_taper("SweepLE", "ARw", "taperw"),
+                new sweepTEfn_sweepLE_AR_taper("SweepLE", "ARe", "tapere"));
     }
 
     //-----------------------------------------------------------------------------
@@ -292,44 +296,39 @@ final class WingParams {
     private void exposedWing() throws IOException {
         length("Wf", "WfToolTip", symbol("W", "f"), new WfVerifier(), "Wf.html",
                 new Wffn_b_bExpHalf("bw", "be/2"),
-                new Wffn_xLEb_sweepLE("xLEb", "SweepLEe"));
+                new Wffn_xLEb_sweepLE("xLEb", "SweepLE"));
 
         length("be/2", "beToolTip", new SymbolIcon("b", "e", "/2"), new bVerifier(), "be.html",
                 new bExpHalffn_b_W("bw", "Wf"),
                 semiSpanResult(new bfn_S_AR("Se", "ARe")),
-                semiSpanResult(new bfn_S_Cr_Ct("Se", "Cb", "Cte")),
-                semiSpanResult(new bfn_AR_Cr_Ct("ARe", "Cb", "Cte")),
+                semiSpanResult(new bfn_S_Cr_Ct("Se", "Cb", "Ct")),
+                semiSpanResult(new bfn_AR_Cr_Ct("ARe", "Cb", "Ct")),
                 new bExpHalffn_yMAC_etaMAC_W("yMACe", "EtaMACe", "Wf"));
 
         ratio("ARe", "AReToolTip", symbol("AR", "e"), new ARVerifier(), "ARe.html",
                 semiSpanInput(new ARfn_b_S("be/2", "Se")),
-                semiSpanInput(new ARfn_b_Cr_Ct("be/2", "Cb", "Cte")),
-                new ARfn_sweepLE_sweep4_taper("SweepLEe", "Sweep1/4ce", "tapere"),
-                new ARfn_sweepLE_sweepTE_taper("SweepLEe", "SweepTEe", "tapere"));
+                semiSpanInput(new ARfn_b_Cr_Ct("be/2", "Cb", "Ct")),
+                new ARfn_sweepLE_sweep4_taper("SweepLE", "Sweep1/4c", "tapere"),
+                new ARfn_sweepLE_sweepTE_taper("SweepLE", "SweepTE", "tapere"));
 
         area("Se", "SeToolTip", symbol("S", "e"), "Se.html",
                 semiSpanInput(new Sfn_b_AR("be/2", "ARe")),
-                semiSpanInput(new Sfn_b_Cr_Ct("be/2", "Cb", "Cte")));
+                semiSpanInput(new Sfn_b_Cr_Ct("be/2", "Cb", "Ct")));
 
         length("Cb", "CbToolTip", symbol("c", "b"), new ChordVerifier(), "Cb.html",
-                new Cbfn_Cr_Ct_b_W("Crw", "Ctw", "bw", "Wf"),
+                new Cbfn_Cr_Ct_b_W("Crw", "Ct", "bw", "Wf"),
                 new Cbfn_xTEb_xLEb("xTEb", "xLEb"),
-                new ScaledMethod<>(new Crfn_S_b_Ct("Se", "be/2", "Cte"), 1, 1, 2),
-                new Crfn_taper_Ct("tapere", "Cte"),
+                new ScaledMethod<>(new Crfn_S_b_Ct("Se", "be/2", "Ct"), 1, 1, 2),
+                new Crfn_taper_Ct("tapere", "Ct"),
                 new ScaledMethod<>(new Crfn_S_b_taper("Se", "be/2", "tapere"), 1, 1, 2),
                 new Crfn_Cbar_taper("MACe", "tapere"));
 
-        length("Cte", "CteToolTip", symbol("c", "Te"), new ChordVerifier(), "Cte.html",
-                same("Ctw"),
-                new ScaledMethod<>(new Ctfn_S_b_Cr("Se", "be/2", "Cb"), 1, 1, 2),
-                new Ctfn_taper_Cr("tapere", "Cb"));
-
         ratio("tapere", "tapereToolTip", symbol("λ", "e"), new taperVerifier(), "tapere.html",
-                new taperfn_Cr_Ct("Cb", "Cte"),
+                new taperfn_Cr_Ct("Cb", "Ct"),
                 new taperfn_Cr_Cbar("Cb", "MACe"),
                 new taperfn_etaMAC("EtaMACe"),
-                new taperfn_swpLE_swp4_AR("SweepLEe", "Sweep1/4ce", "ARe"),
-                new taperfn_swpLE_swpTE_AR("SweepLEe", "SweepTEe", "ARe"));
+                new taperfn_swpLE_swp4_AR("SweepLE", "Sweep1/4c", "ARe"),
+                new taperfn_swpLE_swpTE_AR("SweepLE", "SweepTE", "ARe"));
 
         length("MACe", "MACeToolTip", symbol("c̄", "e"), new ChordVerifier(), "Cbare.html",
                 new Cbarfn_Cr_taper("Cb", "tapere"));
@@ -341,32 +340,17 @@ final class WingParams {
         //  The mean chord location is measured from the centerline and the full wing apex.
         length("yMACe", "yMACeToolTip", symbol("y", "c̄e"), new yMACVerifier(), "yMACe.html",
                 new yMACExpfn_etaMAC_bExpHalf_W("EtaMACe", "be/2", "Wf"),
-                new yMACfn_xMAC_sweepLE("xMACe", "SweepLEe"));
+                new yMACfn_xMAC_sweepLE("xMACe", "SweepLE"));
 
         length("xMACe", "xMACeToolTip", symbol("x", "c̄e"), null, "xMACe.html",
-                new xMACfn_yMAC_sweepLE("yMACe", "SweepLEe"),
+                new xMACfn_yMAC_sweepLE("yMACe", "SweepLE"),
                 new xMACfn_xMAC4_Cbar("xMAC4e", "MACe"));
 
         length("xMAC4e", "xMAC4eToolTip", symbol("x", "c̄/4e"), null, "xMAC4e.html",
                 new xMAC4fn_xMAC_Cbar("xMACe", "MACe"));
 
-        angle("SweepLEe", "SweepLEeToolTip", sweepSymbol("LEe"), "sweepLEe.html",
-                same("SweepLEw"),
-                new sweepLEfn_sweep4_AR_taper("Sweep1/4ce", "ARe", "tapere"),
-                new sweepLEfn_sweepTE_AR_taper("SweepTEe", "ARe", "tapere"),
-                new sweepLEfn_xMAC_yMAC("xMACe", "yMACe"),
-                new sweepLEfn_xLEb_W("xLEb", "Wf"));
-
-        angle("Sweep1/4ce", "Sweep4ceToolTip", sweepSymbol("c̄/4e"), "sweep4e.html",
-                same("Sweep1/4cw"),
-                new sweep4fn_sweepLE_AR_taper("SweepLEe", "ARe", "tapere"));
-
-        angle("SweepTEe", "SweepTEeToolTip", sweepSymbol("TEe"), "sweepTEe.html",
-                same("SweepTEw"),
-                new sweepTEfn_sweepLE_AR_taper("SweepLEe", "ARe", "tapere"));
-
         length("xLEb", "xLEbToolTip", symbol("x", "LEb"), null, "xLEb.html",
-                new xLEbfn_W_sweepLE("Wf", "SweepLEe"),
+                new xLEbfn_W_sweepLE("Wf", "SweepLE"),
                 new xLEbfn_xTEb_Cb("xTEb", "Cb"));
 
         length("xTEb", "xTEbToolTip", symbol("x", "TEb"), null, "xTEb.html",
@@ -380,9 +364,6 @@ final class WingParams {
         for (String label : new String[]{"b", "AR", "S", "Cr", "taper", "MAC", "EtaMAC",
             "yMAC", "xMAC", "xMAC4"})
             tie(label + "w", label + "p");
-        tie("Ctw", "Ctp", "Cte");
-        for (String label : new String[]{"SweepLE", "Sweep1/4c", "SweepTE"})
-            tie(label + "w", label + "p", label + "e");
     }
 
     private void tie(String... labels) {
@@ -399,7 +380,6 @@ final class WingParams {
         ratio("ARp", "ARpToolTip", symbol("AR", "p"), new ARVerifier(), "ARp.html", half("ARw"));
         area("Sp", "SpToolTip", symbol("S", "p"), "Sp.html", half("Sw"));
         length("Crp", "CrpToolTip", symbol("c", "Rp"), new ChordVerifier(), "Crp.html", same("Crw"));
-        length("Ctp", "CtpToolTip", symbol("c", "Tp"), new ChordVerifier(), "Ctp.html", same("Ctw"));
         ratio("taperp", "taperpToolTip", symbol("λ", "p"), new taperVerifier(), "taperp.html",
                 same("taperw"));
         length("MACp", "MACpToolTip", symbol("c̄", "p"), new ChordVerifier(), "Cbarp.html",
@@ -410,10 +390,6 @@ final class WingParams {
                 same("yMACw"));
         length("xMACp", "xMACpToolTip", symbol("x", "c̄p"), null, "xMACp.html", same("xMACw"));
         length("xMAC4p", "xMAC4pToolTip", symbol("x", "c̄/4p"), null, "xMAC4p.html", same("xMAC4w"));
-        angle("SweepLEp", "SweepLEpToolTip", sweepSymbol("LEp"), "sweepLEp.html", same("SweepLEw"));
-        angle("Sweep1/4cp", "Sweep4cpToolTip", sweepSymbol("c̄/4p"), "sweep4p.html",
-                same("Sweep1/4cw"));
-        angle("SweepTEp", "SweepTEpToolTip", sweepSymbol("TEp"), "sweepTEp.html", same("SweepTEw"));
     }
 
 }

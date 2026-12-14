@@ -13,8 +13,8 @@ final class PlanformExportTests: XCTestCase {
         let db = doc.database
         try doc.enter(10, into: db["bw"]!, undoManager: nil)
         try doc.enter(2, into: db["Crw"]!, undoManager: nil)
-        try doc.enter(1, into: db["Ctw"]!, undoManager: nil)
-        try doc.enter(30, into: db["SweepLEw"]!, undoManager: nil)
+        try doc.enter(1, into: db["Ct"]!, undoManager: nil)
+        try doc.enter(30, into: db["SweepLE"]!, undoManager: nil)
         return doc
     }
 

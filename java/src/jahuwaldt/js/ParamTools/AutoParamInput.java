@@ -26,6 +26,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.awt.event.HierarchyEvent;
 import java.net.MalformedURLException;
 import java.text.MessageFormat;
 import java.text.ParseException;
@@ -103,6 +104,16 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 
         //  Make this text parameter input object an observer (child) of the parameter.
         param.addObserver(this);
+
+        //  The parameter may be displayed by more than one input panel, and changing its
+        //  units or manual input flag in one does not notify the others. So refresh from
+        //  the parameter whenever this panel comes into view.
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
+                resetText();
+                _manInputCB.setSelected(param.isManuallyInput());
+            }
+        });
 
         //  Record current value of this parameter.
         this.setOldValue();

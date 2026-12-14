@@ -11,8 +11,8 @@ final class PlanformGeometryTests: XCTestCase {
         let db = try WingDatabase.make()
         try db["bw"]!.enter(10)          // feet
         try db["Crw"]!.enter(2)
-        try db["Ctw"]!.enter(1)
-        try db["SweepLEw"]!.enter(30)    // degrees
+        try db["Ct"]!.enter(1)
+        try db["SweepLE"]!.enter(30)    // degrees
         return db
     }
 

@@ -70,7 +70,7 @@ final class WgeomFileTests: XCTestCase {
         XCTAssertEqual(file.comments.count, 2)
         XCTAssertEqual(file.comments.first, "File created by: Wing Geometry, 1.7.2")
 
-        XCTAssertEqual(file.inputs.map(\.label), ["bw", "Crw", "Ctw", "SweepLEw"])
+        XCTAssertEqual(file.inputs.map(\.label), ["bw", "Crw", "Ct", "SweepLE"])
         XCTAssertEqual(file.inputs.map(\.unit), ["ft", "in", "in", "deg"])
         XCTAssertEqual(file.inputs.map(\.value), [10, 24, 12, 30])
 
@@ -95,10 +95,10 @@ final class WgeomFileTests: XCTestCase {
         XCTAssertEqual(try valueIn(db, "yMACw", m), 0.6773333333333333, accuracy: 1e-9)
         XCTAssertEqual(try valueIn(db, "xMACw", cm), 39.10585823311065, accuracy: 1e-8)
         XCTAssertEqual(try valueIn(db, "xMAC4w", cm), 50.959191566443977, accuracy: 1e-8)
-        XCTAssertEqual(try valueIn(db, "Sweep1/4cw", UnitAngle.degrees), 27.804935012313997, accuracy: 1e-9)
-        XCTAssertEqual(try valueIn(db, "SweepTEw", UnitAngle.degrees), 20.674012425716075, accuracy: 1e-9)
+        XCTAssertEqual(try valueIn(db, "Sweep1/4c", UnitAngle.degrees), 27.804935012313997, accuracy: 1e-9)
+        XCTAssertEqual(try valueIn(db, "SweepTE", UnitAngle.degrees), 20.674012425716075, accuracy: 1e-9)
 
-        for label in ["bw", "Crw", "Ctw", "SweepLEw"] {
+        for label in ["bw", "Crw", "Ct", "SweepLE"] {
             XCTAssertTrue(db[label]?.isManuallyInput == true, label)
         }
         XCTAssertFalse(db["Sw"]?.isManuallyInput ?? true)
@@ -131,10 +131,10 @@ final class WgeomFileTests: XCTestCase {
         try WgeomFile(data: Data(exampleXML.utf8)).apply(to: original)
 
         let saved = WgeomFile.capture(original, date: Date(timeIntervalSince1970: 0))
-        XCTAssertEqual(saved.inputs.map(\.label), ["bw", "Crw", "Ctw", "SweepLEw"])
+        XCTAssertEqual(saved.inputs.map(\.label), ["bw", "Crw", "Ct", "SweepLE"])
         XCTAssertEqual(saved.outputs.map(\.label),
                        ["ARw", "Sw", "taperw", "MACw", "EtaMACw", "yMACw", "xMACw", "xMAC4w",
-                        "Sweep1/4cw", "SweepTEw"])
+                        "Sweep1/4c", "SweepTE"])
 
         let text = String(decoding: saved.encoded(), as: UTF8.self)
         XCTAssertTrue(text.contains("<Inputs>"))

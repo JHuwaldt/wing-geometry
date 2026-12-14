@@ -43,11 +43,11 @@ final class WingDocumentTests: XCTestCase {
 
         try action(undo) { try doc.enter(10, into: db["bw"]!, undoManager: undo) }
         try action(undo) { try doc.enter(2, into: db["Crw"]!, undoManager: undo) }
-        try action(undo) { try doc.enter(1, into: db["Ctw"]!, undoManager: undo) }
+        try action(undo) { try doc.enter(1, into: db["Ct"]!, undoManager: undo) }
         XCTAssertEqual(try XCTUnwrap(db["Sw"]?.value), 15, accuracy: 1e-9)
 
-        undo.undo()                                   // take back Ctw
-        XCTAssertNil(db["Ctw"]?.value)
+        undo.undo()                                   // take back Ct
+        XCTAssertNil(db["Ct"]?.value)
         XCTAssertNil(db["Sw"]?.value)
 
         undo.redo()
@@ -76,7 +76,7 @@ final class WingDocumentTests: XCTestCase {
         let db = doc.database
         try action(undo) { try doc.enter(10, into: db["bw"]!, undoManager: undo) }
         try action(undo) { try doc.enter(2, into: db["Crw"]!, undoManager: undo) }
-        try action(undo) { try doc.enter(1, into: db["Ctw"]!, undoManager: undo) }
+        try action(undo) { try doc.enter(1, into: db["Ct"]!, undoManager: undo) }
 
         try action(undo) { try doc.clearAll(undoManager: undo) }
         for p in db { XCTAssertNil(p.value, p.label) }
@@ -103,8 +103,8 @@ final class WingDocumentTests: XCTestCase {
         let db = doc.database
         try doc.enter(10, into: db["bw"]!, undoManager: nil)
         try doc.enter(2, into: db["Crw"]!, undoManager: nil)
-        try doc.enter(1, into: db["Ctw"]!, undoManager: nil)
-        try doc.enter(30, into: db["SweepLEw"]!, undoManager: nil)
+        try doc.enter(1, into: db["Ct"]!, undoManager: nil)
+        try doc.enter(30, into: db["SweepLE"]!, undoManager: nil)
 
         let data = try doc.snapshot(contentType: .wingGeometry)
         let copy = try WingDocument(wgeomData: data)

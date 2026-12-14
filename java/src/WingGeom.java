@@ -1129,6 +1129,11 @@ public class WingGeom extends MDIApplication {
                 public Param newInstance(Class<Param> cls, XMLFormat.InputElement xml) throws XMLStreamException {
                     String label = xml.getAttribute("label", "");
 
+                    //  Files written before these were shared by all the wing types have a
+                    //  "w" on the end of the label.
+                    if (label.matches("(Ct|SweepLE|Sweep1/4c|SweepTE)w"))
+                        label = label.substring(0, label.length() - 1);
+
                     //  Return an already existing Param object with the specified label.
                     return _pdb.get(label);
                 }

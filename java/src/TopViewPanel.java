@@ -98,8 +98,8 @@ public class TopViewPanel extends JPanel implements Observer {
         this.pdb = pdb;
 
         //  Link this object an observer of the parameters that affect the drawing.
-        for (String label : new String[]{"bw", "Crw", "Ctw", "SweepLEw",
-            "Wf", "be/2", "Cb", "Cte", "SweepLEe", "bp", "Crp", "Ctp", "SweepLEp"})
+        for (String label : new String[]{"bw", "Crw", "Ct", "SweepLE",
+            "Wf", "be/2", "Cb", "bp", "Crp"})
             ((AutoParam)pdb.get(label)).addObserver(this);
 
         this.setBackground(Color.white);
@@ -371,12 +371,10 @@ public class TopViewPanel extends JPanel implements Observer {
                 //  The exposed panels.
                 float be2 = value("be/2", SI.METER, bo2 - w2);
                 float cb = value("Cb", SI.METER, cr - (cr - ct) * w2 / bo2);
-                float cte = value("Cte", SI.METER, ct);
-                float sweepE = value("SweepLEe", SI.RADIAN, sweep);
-                float xLEb = (float)(w2 * Math.tan(sweepE));
+                float xLEb = (float)(w2 * Math.tan(sweep));
                 gc.setStroke(thickLine);
-                gc.draw(createPanel(w2, xLEb, w2 + be2, cb, cte, sweepE));
-                gc.draw(createPanel(-w2, xLEb, -w2 - be2, cb, cte, sweepE));
+                gc.draw(createPanel(w2, xLEb, w2 + be2, cb, ct, sweep));
+                gc.draw(createPanel(-w2, xLEb, -w2 - be2, cb, ct, sweep));
                 break;
             }
 
@@ -385,7 +383,7 @@ public class TopViewPanel extends JPanel implements Observer {
                 gc.draw(left);
                 gc.setStroke(thickLine);
                 gc.draw(createPanel(0, 0, value("bp", SI.METER, bo2), value("Crp", SI.METER, cr),
-                        value("Ctp", SI.METER, ct), value("SweepLEp", SI.RADIAN, sweep)));
+                        ct, sweep));
                 break;
             }
 
@@ -487,7 +485,7 @@ public class TopViewPanel extends JPanel implements Observer {
      * Returns the tip chord.
      */
     private float getCtLength() {
-        return value("Ctw", SI.METER, value("Cte", SI.METER, DEFAULT_CT));
+        return value("Ct", SI.METER, DEFAULT_CT);
     }
 
     /**
@@ -504,7 +502,7 @@ public class TopViewPanel extends JPanel implements Observer {
      * Returns the leading edge sweep angle in radians.
      */
     private float getSweepLE() {
-        return value("SweepLEw", SI.RADIAN, value("SweepLEe", SI.RADIAN, DEFAULT_SWEEPLE));
+        return value("SweepLE", SI.RADIAN, DEFAULT_SWEEPLE);
     }
 
     /**

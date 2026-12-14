@@ -27,8 +27,8 @@ public struct WingGeomView: View {
     /// Row by row across three columns, as in the Java window.
     static let displayOrder = [
         "bw", "ARw", "Sw",
-        "Crw", "Ctw", "taperw",
-        "SweepLEw", "Sweep1/4cw", "SweepTEw",
+        "Crw", "Ct", "taperw",
+        "SweepLE", "Sweep1/4c", "SweepTE",
         "MACw", "EtaMACw", "yMACw",
         "xMACw", "xMAC4w",
     ]

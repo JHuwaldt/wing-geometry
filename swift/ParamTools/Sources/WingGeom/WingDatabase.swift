@@ -12,8 +12,8 @@ public enum WingDatabase {
 
     /// Parameter labels in the order the Java created them (also the default display order).
     public static let labels = [
-        "bw", "ARw", "Sw", "Crw", "Ctw", "taperw", "MACw", "EtaMACw",
-        "yMACw", "xMACw", "xMAC4w", "SweepLEw", "Sweep1/4cw", "SweepTEw",
+        "bw", "ARw", "Sw", "Crw", "Ct", "taperw", "MACw", "EtaMACw",
+        "yMACw", "xMACw", "xMAC4w", "SweepLE", "Sweep1/4c", "SweepTE",
     ]
 
     /// Creates a fresh, empty (all undefined) wing parameter database, fully linked.
@@ -44,8 +44,8 @@ public enum WingDatabase {
             verifier: W.bVerifier,
             methods: [
                 W.bfn_S_AR("Sw", "ARw"),
-                W.bfn_S_Cr_Ct("Sw", "Crw", "Ctw"),
-                W.bfn_AR_Cr_Ct("ARw", "Crw", "Ctw"),
+                W.bfn_S_Cr_Ct("Sw", "Crw", "Ct"),
+                W.bfn_AR_Cr_Ct("ARw", "Crw", "Ct"),
                 W.bfn_yMAC_etaMAC("yMACw", "EtaMACw"),
             ])
 
@@ -54,9 +54,9 @@ public enum WingDatabase {
             verifier: W.ARVerifier,
             methods: [
                 W.ARfn_b_S("bw", "Sw"),
-                W.ARfn_b_Cr_Ct("bw", "Crw", "Ctw"),
-                W.ARfn_sweepLE_sweep4_taper("SweepLEw", "Sweep1/4cw", "taperw"),
-                W.ARfn_sweepLE_sweepTE_taper("SweepLEw", "SweepTEw", "taperw"),
+                W.ARfn_b_Cr_Ct("bw", "Crw", "Ct"),
+                W.ARfn_sweepLE_sweep4_taper("SweepLE", "Sweep1/4c", "taperw"),
+                W.ARfn_sweepLE_sweepTE_taper("SweepLE", "SweepTE", "taperw"),
             ])
 
         add("Sw", UnitArea.squareFeet, units: areaUnits,
@@ -64,21 +64,21 @@ public enum WingDatabase {
             verifier: W.SVerifier,
             methods: [
                 W.Sfn_b_AR("bw", "ARw"),
-                W.Sfn_b_Cr_Ct("bw", "Crw", "Ctw"),
+                W.Sfn_b_Cr_Ct("bw", "Crw", "Ct"),
             ])
 
         add("Crw", UnitLength.feet, units: lengthUnits,
             tooltip: "Wing root chord length.", symbol: "Crw", help: "Crw.html",
             verifier: W.ChordVerifier,
             methods: [
-                W.Crfn_S_b_Ct("Sw", "bw", "Ctw"),
-                W.Crfn_taper_Ct("taperw", "Ctw"),
+                W.Crfn_S_b_Ct("Sw", "bw", "Ct"),
+                W.Crfn_taper_Ct("taperw", "Ct"),
                 W.Crfn_S_b_taper("Sw", "bw", "taperw"),
                 W.Crfn_Cbar_taper("MACw", "taperw"),
             ])
 
-        add("Ctw", UnitLength.feet, units: lengthUnits,
-            tooltip: "Wing tip chord length.", symbol: "Ctw", help: "Ctw.html",
+        add("Ct", UnitLength.feet, units: lengthUnits,
+            tooltip: "Wing tip chord length.", symbol: "Ct", help: "Ct.html",
             verifier: W.ChordVerifier,
             methods: [
                 W.Ctfn_S_b_Cr("Sw", "bw", "Crw"),
@@ -89,11 +89,11 @@ public enum WingDatabase {
             tooltip: "Wing tip-to-root chord taper ratio.", symbol: "taperw", help: "taperw.html",
             verifier: W.taperVerifier,
             methods: [
-                W.taperfn_Cr_Ct("Crw", "Ctw"),
+                W.taperfn_Cr_Ct("Crw", "Ct"),
                 W.taperfn_Cr_Cbar("Crw", "MACw"),
                 W.taperfn_etaMAC("EtaMACw"),
-                W.taperfn_swpLE_swp4_AR("SweepLEw", "Sweep1/4cw", "ARw"),
-                W.taperfn_swpLE_swpTE_AR("SweepLEw", "SweepTEw", "ARw"),
+                W.taperfn_swpLE_swp4_AR("SweepLE", "Sweep1/4c", "ARw"),
+                W.taperfn_swpLE_swpTE_AR("SweepLE", "SweepTE", "ARw"),
             ])
 
         add("MACw", UnitLength.feet, units: lengthUnits,
@@ -118,14 +118,14 @@ public enum WingDatabase {
             verifier: W.yMACVerifier,
             methods: [
                 W.yMACfn_etaMAC_b("EtaMACw", "bw"),
-                W.yMACfn_xMAC_sweepLE("xMACw", "SweepLEw"),
+                W.yMACfn_xMAC_sweepLE("xMACw", "SweepLE"),
             ])
 
         add("xMACw", UnitLength.feet, units: lengthUnits,
             tooltip: "Wing leading edge of MAC distance aft of apex.",
             symbol: "xMACw", help: "xMACw.html",
             methods: [
-                W.xMACfn_yMAC_sweepLE("yMACw", "SweepLEw"),
+                W.xMACfn_yMAC_sweepLE("yMACw", "SweepLE"),
                 W.xMACfn_xMAC4_Cbar("xMAC4w", "MACw"),
             ])
 
@@ -136,24 +136,24 @@ public enum WingDatabase {
                 W.xMAC4fn_xMAC_Cbar("xMACw", "MACw"),
             ])
 
-        add("SweepLEw", UnitAngle.degrees, units: angularUnits,
-            tooltip: "Wing leading edge sweep angle.", symbol: "sweepLEw", help: "sweepLEw.html",
+        add("SweepLE", UnitAngle.degrees, units: angularUnits,
+            tooltip: "Wing leading edge sweep angle.", symbol: "sweepLE", help: "sweepLE.html",
             methods: [
-                W.sweepLEfn_sweep4_AR_taper("Sweep1/4cw", "ARw", "taperw"),
-                W.sweepLEfn_sweepTE_AR_taper("SweepTEw", "ARw", "taperw"),
+                W.sweepLEfn_sweep4_AR_taper("Sweep1/4c", "ARw", "taperw"),
+                W.sweepLEfn_sweepTE_AR_taper("SweepTE", "ARw", "taperw"),
                 W.sweepLEfn_xMAC_yMAC("xMACw", "yMACw"),
             ])
 
-        add("Sweep1/4cw", UnitAngle.degrees, units: angularUnits,
-            tooltip: "Wing 1/4 chord sweep angle.", symbol: "sweep4w", help: "sweep4w.html",
+        add("Sweep1/4c", UnitAngle.degrees, units: angularUnits,
+            tooltip: "Wing 1/4 chord sweep angle.", symbol: "sweep4", help: "sweep4.html",
             methods: [
-                W.sweep4fn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw"),
+                W.sweep4fn_sweepLE_AR_taper("SweepLE", "ARw", "taperw"),
             ])
 
-        add("SweepTEw", UnitAngle.degrees, units: angularUnits,
-            tooltip: "Wing trailing edge sweep angle.", symbol: "sweepTEw", help: "sweepTEw.html",
+        add("SweepTE", UnitAngle.degrees, units: angularUnits,
+            tooltip: "Wing trailing edge sweep angle.", symbol: "sweepTE", help: "sweepTE.html",
             methods: [
-                W.sweepTEfn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw"),
+                W.sweepTEfn_sweepLE_AR_taper("SweepLE", "ARw", "taperw"),
             ])
 
         // Have each parameter link up with the parameters it depends on.

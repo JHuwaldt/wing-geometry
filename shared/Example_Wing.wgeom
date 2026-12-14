@@ -10,10 +10,10 @@
 	<Param label="Crw">
 		<Parameter value="2.5" unit="ft"/>
 	</Param>
-	<Param label="Ctw">
+	<Param label="Ct">
 		<Parameter value="1.0" unit="ft"/>
 	</Param>
-	<Param label="SweepLEw">
+	<Param label="SweepLE">
 		<Parameter value="30.0" unit="deg"/>
 	</Param>
 	<Param label="Wf">
@@ -45,10 +45,10 @@
 	<Param label="xMAC4w">
 		<Parameter value="1.7014648625491984" unit="ft"/>
 	</Param>
-	<Param label="Sweep1/4cw">
+	<Param label="Sweep1/4c">
 		<Parameter value="26.672678273537748" unit="deg"/>
 	</Param>
-	<Param label="SweepTEw">
+	<Param label="SweepTE">
 		<Parameter value="15.501368668785114" unit="deg"/>
 	</Param>
 	<Param label="be/2">
@@ -62,9 +62,6 @@
 	</Param>
 	<Param label="Cb">
 		<Parameter value="2.2" unit="ft"/>
-	</Param>
-	<Param label="Cte">
-		<Parameter value="1.0" unit="ft"/>
 	</Param>
 	<Param label="tapere">
 		<Parameter value="0.45454545454545453" unit=""/>
@@ -84,15 +81,6 @@
 	<Param label="xMAC4e">
 		<Parameter value="2.0064632402714704" unit="ft"/>
 	</Param>
-	<Param label="SweepLEe">
-		<Parameter value="30.0" unit="deg"/>
-	</Param>
-	<Param label="Sweep1/4ce">
-		<Parameter value="26.672678273537748" unit="deg"/>
-	</Param>
-	<Param label="SweepTEe">
-		<Parameter value="15.501368668785114" unit="deg"/>
-	</Param>
 	<Param label="xLEb">
 		<Parameter value="0.5773502691896258" unit="ft"/>
 	</Param>
@@ -111,9 +99,6 @@
 	<Param label="Crp">
 		<Parameter value="2.5" unit="ft"/>
 	</Param>
-	<Param label="Ctp">
-		<Parameter value="1.0" unit="ft"/>
-	</Param>
 	<Param label="taperp">
 		<Parameter value="0.4" unit=""/>
 	</Param>
@@ -131,14 +116,5 @@
 	</Param>
 	<Param label="xMAC4p">
 		<Parameter value="1.7014648625491984" unit="ft"/>
-	</Param>
-	<Param label="SweepLEp">
-		<Parameter value="30.0" unit="deg"/>
-	</Param>
-	<Param label="Sweep1/4cp">
-		<Parameter value="26.672678273537748" unit="deg"/>
-	</Param>
-	<Param label="SweepTEp">
-		<Parameter value="15.501368668785114" unit="deg"/>
 	</Param>
 </Outputs>

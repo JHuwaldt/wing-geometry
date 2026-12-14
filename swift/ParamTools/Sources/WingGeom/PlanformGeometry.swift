@@ -23,15 +23,15 @@ public struct PlanformGeometry: Equatable {
         self.sweepLE = sweepLE
     }
 
-    /// Reads Crw, Ctw, bw and SweepLEw from the wing database; undefined ones use the defaults.
+    /// Reads Crw, Ct, bw and SweepLE from the wing database; undefined ones use the defaults.
     public init(database db: ParamDatabase) {
         func metres(_ label: String, _ fallback: Double) -> Double {
             guard let q = db[label]?.quantity, let v = try? q.meters else { return fallback }
             return v
         }
         let d = PlanformGeometry.defaults
-        let sweep = (db["SweepLEw"]?.quantity).flatMap { try? $0.radians } ?? d.sweepLE
-        self.init(rootChord: metres("Crw", d.rootChord), tipChord: metres("Ctw", d.tipChord),
+        let sweep = (db["SweepLE"]?.quantity).flatMap { try? $0.radians } ?? d.sweepLE
+        self.init(rootChord: metres("Crw", d.rootChord), tipChord: metres("Ct", d.tipChord),
                   span: metres("bw", d.span), sweepLE: sweep)
     }
 

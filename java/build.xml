@@ -53,7 +53,7 @@
             <!-- Inject resources -->
             <fileset dir="${resources}/" excludes="${resources}/Manifest"/>
             <fileset dir="${shared_resources}/"/>
-            <fileset dir="${src}/" excludes="*/.java"/>
+            <fileset dir="${src}/" excludes="**/*.java"/>
         </jar>
     </target>
     

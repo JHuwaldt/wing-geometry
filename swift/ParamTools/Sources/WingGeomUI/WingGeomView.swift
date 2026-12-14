@@ -28,9 +28,13 @@ public struct WingGeomView: View {
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.verticalSizeClass) private var heightClass
     private var columnCount: Int { sizeClass == .compact ? 1 : 3 }
+    /// True on an iPhone (either way up), where the header is cut to one line.
+    private var isSmallScreen: Bool { sizeClass == .compact || heightClass == .compact }
     #else
     private var columnCount: Int { 3 }
+    private var isSmallScreen: Bool { false }
     #endif
 
     public var body: some View {
@@ -108,24 +112,31 @@ public struct WingGeomView: View {
         colorScheme == .dark ? Color(white: 0.17) : Color(white: 0.925)
     }
 
+    /// On a small screen the author and date are left to the About screen, to make room for
+    /// more parameters.
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 5) {
+        HStack(alignment: isSmallScreen ? .firstTextBaseline : .top) {
+            if isSmallScreen {
                 Text(WingGeomInfo.name).font(.headline)
                 Text("Version \(WingGeomInfo.version)")
+            } else {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(WingGeomInfo.name).font(.headline)
+                    Text("Version \(WingGeomInfo.version)")
+                }
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Written by: \(WingGeomInfo.author)")
+                    Text(WingGeomInfo.modDate)
+                }
+                .padding(.leading, 40)
             }
-            VStack(alignment: .leading, spacing: 5) {
-                Text("Written by: \(WingGeomInfo.author)")
-                Text(WingGeomInfo.modDate)
-            }
-            .padding(.leading, 40)
             Spacer()
             Button("Clear All") { clearAll() }
                 .help("Resets all the parameters in this window.")
         }
         .font(.callout)
         .padding(.horizontal, 20)
-        .padding(.vertical, 10)
+        .padding(.vertical, isSmallScreen ? 6 : 10)
     }
 
     private func export(_ format: ExportFormat) {

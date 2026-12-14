@@ -13,6 +13,8 @@ struct ParamRowView: View {
     @Environment(\.undoManager) private var undoManager
     @State private var text = ""
     @State private var lastValid = ""
+    /// The text as last set from the parameter; anything else was typed.
+    @State private var lastShown = ""
     @State private var showHelp = false
     @FocusState private var focused: Bool
 
@@ -59,6 +61,8 @@ struct ParamRowView: View {
         }
         .help(param.summary ?? "")
         .onAppear { resetText() }
+        // Switching tabs removes the field without moving the focus, so keep what was typed.
+        .onDisappear { if text != lastShown { commit() } }
         .onChange(of: param.value) { _ in resetText() }
         .onChange(of: param.unit) { _ in resetText() }
     }
@@ -97,6 +101,7 @@ struct ParamRowView: View {
     private func resetText() {
         text = param.value.map { format.string(from: $0) } ?? ""
         lastValid = text
+        lastShown = text
     }
 
     /// The user finished editing (Return, or focus left the field).

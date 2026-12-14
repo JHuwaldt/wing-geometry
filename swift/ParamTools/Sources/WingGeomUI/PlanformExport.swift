@@ -33,14 +33,15 @@ public enum PlanformExporter {
     /// PNG pixels per point: 2 gives 1280 x 500 pixels.
     public static let pngScale: CGFloat = 2
 
-    public static func data(for format: ExportFormat, document: WingDocument) -> Data? {
+    public static func data(for format: ExportFormat, document: WingDocument,
+                            view: WingView = .full) -> Data? {
         switch format {
         case .svg:
-            return Data(PlanformSVG.make(PlanformGeometry(database: document.database), size: size).utf8)
+            return Data(PlanformSVG.make(PlanformGeometry(database: document.database, view: view), size: size).utf8)
         case .png:
-            return pngData(PlanformView(document: document))
+            return pngData(PlanformView(document: document, view: view))
         case .pdf:
-            return pdfData(PlanformView(document: document))
+            return pdfData(PlanformView(document: document, view: view))
         }
     }
 

@@ -214,4 +214,32 @@ final class ParamEngineTests: XCTestCase {
         try w.S.enter(20)
         XCTAssertEqual(try XCTUnwrap(w.AR.value), 5, accuracy: 1e-9)
     }
+
+    // MARK: Equivalent parameters and two-way links
+
+    /// Two parameters for one length, in different units, each calculated from the other.
+    private func linkedPair() throws -> (ParamDatabase, Param, Param) {
+        let db = ParamDatabase()
+        func copy(_ input: String) -> ClosureParamMethod { ClosureParamMethod(inputs: [input]) { $0[0] } }
+        let a = Param(label: "a", unit: UnitLength.feet, methods: [copy("b")], in: db)
+        let b = Param(label: "b", unit: UnitLength.meters, methods: [copy("a")], in: db)
+        try db.linkAll()
+        Param.makeEquivalent([a, b])
+        return (db, a, b)
+    }
+
+    func testEnteringOneEquivalentReleasesTheOther() throws {
+        let (db, a, b) = try linkedPair()
+        try a.enter(10.1)
+        try b.enter(2)
+        XCTAssertTrue(b.isManuallyInput)
+        XCTAssertFalse(a.isManuallyInput)
+        XCTAssertEqual(try XCTUnwrap(a.value), 2 / 0.3048, accuracy: 1e-9)
+
+        try a.enter(10.1)                                 // and back again, without looping
+        XCTAssertFalse(b.isManuallyInput)
+        XCTAssertEqual(try XCTUnwrap(b.value), 10.1 * 0.3048, accuracy: 1e-9)
+        withExtendedLifetime(db) {}
+    }
+
 }

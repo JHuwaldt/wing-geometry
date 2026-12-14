@@ -10,7 +10,7 @@ Wing Geometry calculates the planform geometry of a trapezoidal wing: the user t
 - `swift/`: a SwiftUI port for macOS and iOS (`swift/ParamTools` package plus `swift/Wing Geometry Project`).
 - `shared/`: help pages, art sources and `Example_Wing.wgeom`, used by both.
 
-The Java version has three tabs (Full Wing, Exposed Wing, Wing Panel). The Swift version has only the Full Wing parameters so far.
+Both versions have three tabs (Full Wing, Exposed Wing, Wing Panel).
 
 ## Build and test
 
@@ -81,7 +81,11 @@ The three tabs share one `ParamDatabase`; labels end in `w` (full wing), `e` (ex
 
 Three targets: `ParamTools` (the solver, no wing knowledge), `WingGeom` (formulas, database, `.wgeom` format, drawing geometry) and `WingGeomUI` (SwiftUI views and the document).
 
-It is a line-by-line port: `WingDatabase.make()` mirrors the Full Wing part of `WingParams`, including method order, and `WingMethods.swift` holds all the formulas. A change to a Full Wing formula or method order needs making in both versions.
+It is a line-by-line port: `WingDatabase.make()` mirrors `WingParams`, including method order and the equivalent pairs, and `WingMethods.swift` holds all the formulas. A change to a parameter, formula or method order needs making in both versions.
+
+`JavaReferenceTests` checks every parameter against values printed by the Java solver for a set of inputs, so a change that alters results needs those values regenerated from the Java version.
+
+Foundation's base unit for angles is degrees, so don't use the SI value of an angle in trigonometry; use `.radians`.
 
 ## Save files
 

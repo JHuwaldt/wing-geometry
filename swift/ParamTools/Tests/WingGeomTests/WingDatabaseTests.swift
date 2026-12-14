@@ -8,21 +8,22 @@ final class WingDatabaseTests: XCTestCase {
     func testParametersAndTheirOrderMatchTheJavaApp() throws {
         let db = try WingDatabase.make()
         XCTAssertEqual(db.labels, WingDatabase.labels)
-        XCTAssertEqual(db.count, 14)
+        XCTAssertEqual(db.count, 37)
+        XCTAssertEqual(Set(WingView.allCases.flatMap { $0.labels }), Set(db.labels), "every one is on a tab")
     }
 
-    /// The Java adds each of the 34 method classes to exactly one parameter.
-    func testEveryPortedMethodIsWiredExactlyOnce() throws {
+    func testMethodCountsMatchTheJavaApp() throws {
         let expected: [String: Int] = [
-            "bw": 4, "ARw": 4, "Sw": 2, "Crw": 4, "Ct": 2, "taperw": 5, "MACw": 1,
-            "EtaMACw": 2, "yMACw": 2, "xMACw": 2, "xMAC4w": 1,
-            "SweepLE": 3, "Sweep1/4c": 1, "SweepTE": 1,
+            "bw": 6, "ARw": 5, "Sw": 3, "Crw": 6, "Ct": 4, "taperw": 6, "MACw": 2,
+            "EtaMACw": 3, "yMACw": 3, "xMACw": 3, "xMAC4w": 2,
+            "SweepLE": 7, "Sweep1/4c": 2, "SweepTE": 2,
+            "Wf": 2, "be/2": 5, "ARe": 4, "Se": 2, "Cb": 6, "tapere": 5, "MACe": 1,
+            "EtaMACe": 2, "yMACe": 2, "xMACe": 2, "xMAC4e": 1, "xLEb": 2, "xTEb": 1,
         ]
         let db = try WingDatabase.make()
-        for (label, count) in expected {
-            XCTAssertEqual(db[label]?.methods.count, count, label)
+        for p in db {
+            XCTAssertEqual(p.methods.count, expected[p.label] ?? 1, p.label)     // panel values: 1
         }
-        XCTAssertEqual(db.reduce(0) { $0 + $1.methods.count }, 34)
     }
 
     func testDefaultUnitsAndUnitMenus() throws {
@@ -54,7 +55,11 @@ final class WingDatabaseTests: XCTestCase {
     }
 
     func testWhichParametersHaveVerifiers() throws {
-        let guarded: Set<String> = ["bw", "ARw", "Sw", "Crw", "Ct", "taperw", "MACw", "EtaMACw", "yMACw"]
+        let guarded: Set<String> = [
+            "bw", "ARw", "Sw", "Crw", "Ct", "taperw", "MACw", "EtaMACw", "yMACw",
+            "Wf", "be/2", "ARe", "Se", "Cb", "tapere", "MACe", "EtaMACe", "yMACe",
+            "bp", "ARp", "Sp", "Crp", "taperp", "MACp", "EtaMACp", "yMACp",
+        ]
         let db = try WingDatabase.make()
         for p in db {
             XCTAssertEqual(p.verifier != nil, guarded.contains(p.label), p.label)

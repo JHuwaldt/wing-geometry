@@ -5,6 +5,34 @@ import ParamTools
 
 final class PlanformGeometryTests: XCTestCase {
 
+    func testExposedAndPanelViewsSplitTheWing() throws {
+        let db = try WingDatabase.make()
+        for (label, value) in [("bw", 10.0), ("Crw", 2.5), ("Ct", 1.0), ("Wf", 2.0)] {
+            try db[label]!.enter(value)
+        }
+        let ft = 0.3048
+
+        let exposed = PlanformGeometry(database: db, view: .exposed)
+        XCTAssertEqual(exposed.hiddenOutlines, [exposed.rightHalf, exposed.leftHalf])
+        XCTAssertEqual(exposed.fuselageSides.count, 2)
+        XCTAssertEqual(exposed.outlines.count, 2)
+        XCTAssertEqual(exposed.outlines[0][0].x, 1 * ft, accuracy: 1e-9)           // side of body
+        XCTAssertEqual(exposed.outlines[0][1].x, 5 * ft, accuracy: 1e-9)           // tip
+        XCTAssertEqual(exposed.outlines[0][3].y, 2.2 * ft, accuracy: 1e-9)         // chord Cb
+
+        let panel = PlanformGeometry(database: db, view: .panel)
+        XCTAssertEqual(panel.outlines, [panel.rightHalf])
+        XCTAssertEqual(panel.hiddenOutlines, [panel.leftHalf])
+        XCTAssertTrue(panel.fuselageSides.isEmpty)
+    }
+
+    func testAnExposedWingAloneGivesTheFullWingExtent() throws {
+        let db = try WingDatabase.make()
+        for (label, value) in [("Wf", 2.0), ("be/2", 4.0), ("Cb", 2.0)] { try db[label]!.enter(value) }
+        let g = PlanformGeometry(database: db, view: .exposed)
+        XCTAssertEqual(g.span, 10 * 0.3048, accuracy: 1e-9)
+    }
+
     private let deg = Double.pi / 180
 
     private func exampleWing() throws -> ParamDatabase {

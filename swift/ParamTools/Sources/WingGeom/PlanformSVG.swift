@@ -3,7 +3,6 @@ import CoreGraphics
 
 /// The text and text placement shared by every way of drawing the planform (screen, PNG, PDF, SVG).
 public enum PlanformLabels {
-    public static let viewName = "Wing Planform"                  // Java: topViewName
     public static func scale(_ denominator: Int) -> String {      // Java: topViewScale
         "Scale = 1/\(denominator.formatted())"
     }
@@ -42,13 +41,23 @@ public enum PlanformSVG {
         svg += "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
         svg += "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(w)\" height=\"\(h)\" viewBox=\"0 0 \(w) \(h)\">\n"
         svg += "  <rect width=\"\(w)\" height=\"\(h)\" fill=\"#ffffff\"/>\n"
-        svg += "  <polygon points=\"\(points(g.rightHalf))\" \(outline)/>\n"
-        svg += "  <polygon points=\"\(points(g.leftHalf))\" \(outline)/>\n"
+        let thin = "stroke=\"\(ink)\" stroke-width=\"\(num(PlanformStyle.centerLineWidth))\""
+        let hiddenDash = PlanformStyle.hiddenDash.map { num($0) }.joined(separator: " ")
+        for list in g.hiddenOutlines {
+            svg += "  <polygon points=\"\(points(list))\" fill=\"none\" \(thin) stroke-dasharray=\"\(hiddenDash)\"/>\n"
+        }
+        for side in g.fuselageSides {
+            let a = place(side.from), b = place(side.to)
+            svg += "  <line x1=\"\(num(a.x))\" y1=\"\(num(a.y))\" x2=\"\(num(b.x))\" y2=\"\(num(b.y))\" \(thin)/>\n"
+        }
+        for list in g.outlines {
+            svg += "  <polygon points=\"\(points(list))\" \(outline)/>\n"
+        }
         svg += "  <line x1=\"\(num(from.x))\" y1=\"\(num(from.y))\" x2=\"\(num(to.x))\" y2=\"\(num(to.y))\" "
         svg += "stroke=\"\(ink)\" stroke-width=\"\(num(PlanformStyle.centerLineWidth))\" "
         svg += "stroke-linecap=\"round\" stroke-linejoin=\"bevel\" stroke-dasharray=\"\(dash)\"/>\n"
         svg += "  <text x=\"\(num(size.width / 2))\" y=\"\(num(size.height - PlanformLabels.nameBaselineInset))\" "
-        svg += "text-anchor=\"middle\" \(font)>\(escape(PlanformLabels.viewName))</text>\n"
+        svg += "text-anchor=\"middle\" \(font)>\(escape(g.view.planformName))</text>\n"
         svg += "  <text x=\"\(num(size.width - PlanformLabels.scaleTrailingInset))\" y=\"\(num(PlanformLabels.scaleBaselineY))\" "
         svg += "text-anchor=\"end\" \(font)>\(escape(PlanformLabels.scale(denominator)))</text>\n"
         svg += "</svg>\n"

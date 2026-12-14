@@ -90,6 +90,29 @@ final class WingDocumentTests: XCTestCase {
         for p in db { XCTAssertNil(p.value, p.label) }
     }
 
+    /// Typing a panel span releases the typed full wing span, and undo must bring it back.
+    func testUndoRestoresAReleasedEquivalent() throws {
+        let doc = WingDocument()
+        let undo = makeUndoManager()
+        let bw = try XCTUnwrap(doc.database["bw"])
+        let bp = try XCTUnwrap(doc.database["bp"])
+        try action(undo) { try doc.enter(10, into: bw, undoManager: undo) }
+        try action(undo) { try doc.enter(4, into: bp, undoManager: undo) }
+        XCTAssertFalse(bw.isManuallyInput)
+        XCTAssertEqual(bw.value, 8)
+
+        undo.undo()
+        XCTAssertTrue(bw.isManuallyInput)
+        XCTAssertEqual(bw.value, 10)
+        XCTAssertFalse(bp.isManuallyInput)
+        XCTAssertEqual(bp.value, 5)
+
+        undo.redo()
+        XCTAssertTrue(bp.isManuallyInput)
+        XCTAssertFalse(bw.isManuallyInput)
+        XCTAssertEqual(bw.value, 8)
+    }
+
     func testVerifierMessageIsReturnedAndValueCorrected() throws {
         let doc = WingDocument()
         let bw = try XCTUnwrap(doc.database["bw"])
@@ -109,7 +132,7 @@ final class WingDocumentTests: XCTestCase {
         let data = try doc.snapshot(contentType: .wingGeometry)
         let copy = try WingDocument(wgeomData: data)
 
-        for label in WingDatabase.labels {
+        for label in WingDatabase.fullLabels + WingDatabase.panelLabels {
             let a = try XCTUnwrap(db[label]?.value, label)
             let b = try XCTUnwrap(copy.database[label]?.value, label)
             XCTAssertEqual(a, b, accuracy: 1e-9, label)

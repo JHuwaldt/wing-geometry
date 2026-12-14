@@ -3,11 +3,13 @@ import UniformTypeIdentifiers
 import ParamTools
 import WingGeom
 
-/// The wing window: header, the 14 parameter fields in three columns, and the planform drawing.
+/// The wing window: header, a tab of parameter fields in three columns for each type of wing,
+/// and the planform drawing.
 public struct WingGeomView: View {
     @ObservedObject var document: WingDocument
     @Environment(\.undoManager) private var undoManager
     @Environment(\.colorScheme) private var colorScheme
+    @State private var tab = WingView.full
     @State private var alert: AlertInfo?
     @State private var exportFile = ExportFile()
     @State private var exportType = UTType.png
@@ -24,15 +26,6 @@ public struct WingGeomView: View {
         self.documentName = documentName
     }
 
-    /// Row by row across three columns, as in the Java window.
-    static let displayOrder = [
-        "bw", "ARw", "Sw",
-        "Crw", "Ct", "taperw",
-        "SweepLE", "Sweep1/4c", "SweepTE",
-        "MACw", "EtaMACw", "yMACw",
-        "xMACw", "xMAC4w",
-    ]
-
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var columnCount: Int { sizeClass == .compact ? 1 : 3 }
@@ -46,10 +39,19 @@ public struct WingGeomView: View {
                 VStack(spacing: 0) {
                     header
                     Divider()
+                    Picker("Wing type", selection: $tab) {
+                        ForEach(WingView.allCases, id: \.self) { view in
+                            Text(view.tabTitle).tag(view)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                    .padding(.top, 10)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top),
                                              count: columnCount),
                               alignment: .leading, spacing: 10) {
-                        ForEach(Self.displayOrder, id: \.self) { label in
+                        ForEach(tab.labels, id: \.self) { label in
                             if let param = document.database[label] {
                                 ParamRowView(param: param, document: document, report: report)
                             }
@@ -57,11 +59,12 @@ public struct WingGeomView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.vertical, 10)
+                    .id(tab)          // fresh fields for each tab
                 }
             }
             .background(panelColor)
             Divider()
-            PlanformView(document: document)
+            PlanformView(document: document, view: tab)
                 .frame(height: 250)
         }
         .toolbar {
@@ -90,7 +93,7 @@ public struct WingGeomView: View {
             if case .failure(let error) = result { report("Export Error", error.localizedDescription) }
         }
         #if os(macOS)
-        .frame(minWidth: 640, minHeight: 560)
+        .frame(minWidth: 640, idealWidth: 640, minHeight: 560, idealHeight: 780)
         #endif
         .alert(alert?.title ?? "", isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } }),
                presenting: alert) { _ in
@@ -126,7 +129,7 @@ public struct WingGeomView: View {
     }
 
     private func export(_ format: ExportFormat) {
-        guard let data = PlanformExporter.data(for: format, document: document) else {
+        guard let data = PlanformExporter.data(for: format, document: document, view: tab) else {
             report("Export Error", "The drawing could not be created.")
             return
         }

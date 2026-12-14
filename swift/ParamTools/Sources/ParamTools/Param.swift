@@ -42,6 +42,8 @@ public final class Param: ObservableObject, Identifiable {
     private weak var database: ParamDatabase?
     private var observers: [WeakParam] = []
     private struct WeakParam { weak var param: Param? }
+    /// Params that always have a value directly tied to this one's (see `makeEquivalent`).
+    private var equivalentLinks: [WeakParam] = []
 
     // MARK: Init
 
@@ -68,6 +70,22 @@ public final class Param: ObservableObject, Identifiable {
 
     public var isDefined: Bool { value != nil }
 
+    /// The params declared equivalent to this one. Entering a value here releases any of them
+    /// that was an input.
+    public var equivalents: [Param] { equivalentLinks.compactMap { $0.param } }
+
+    /// Declares that the params are different forms of the same quantity (such as a full wing
+    /// span and a wing panel span). When any one of them is manually input, the others are
+    /// switched back to being automatically calculated. Each should have a method that
+    /// calculates it from the others. (Java: `AutoParam.makeEquivalent`.)
+    public static func makeEquivalent(_ params: [Param]) {
+        for param in params {
+            for other in params where other !== param {
+                param.equivalentLinks.append(WeakParam(param: other))
+            }
+        }
+    }
+
     public var quantity: Quantity? {
         value.map { Quantity(value: $0, unit: unit) }
     }
@@ -91,7 +109,7 @@ public final class Param: ObservableObject, Identifiable {
         // Blank (or NaN): becomes undefined and manual.
         guard let entered = newValue, !entered.isNaN else {
             if isDefined {
-                makeManuallyInput()
+                try makeManuallyInput()
                 try makeUndefined()
             }
             return nil
@@ -120,8 +138,8 @@ public final class Param: ObservableObject, Identifiable {
         }
 
         value = accepted
-        makeManuallyInput()
         do {
+            try makeManuallyInput()
             try updateChildren()
         } catch {
             try? makeUndefined()
@@ -135,7 +153,7 @@ public final class Param: ObservableObject, Identifiable {
     public func setManual(_ manual: Bool) throws {
         guard !isManualOnly else { return }
         if manual {
-            makeManuallyInput()
+            try makeManuallyInput()
         } else {
             try makeUndefined()
             try makeAutoAndUpdate()
@@ -168,7 +186,7 @@ public final class Param: ObservableObject, Identifiable {
             throw ParamError.incompatibleUnits(param: label)
         }
         let v = quantity.value(in: unit)
-        makeManuallyInput()
+        try makeManuallyInput()
         if v.isNaN {
             try makeUndefined()
         } else {
@@ -192,7 +210,7 @@ public final class Param: ObservableObject, Identifiable {
 
     public func restore(_ s: Snapshot) throws {
         if s.wasManual {
-            makeManuallyInput()
+            try makeManuallyInput()
             if let q = s.quantity, unit.isCompatible(with: q.unit) {
                 value = q.value(in: unit)
             } else {
@@ -214,9 +232,15 @@ public final class Param: ObservableObject, Identifiable {
         if currentMethodIndex != nil { clearCurrentMethod() }
     }
 
-    private func makeManuallyInput() {
+    private func makeManuallyInput() throws {
         manualFlag = true
         clearCurrentMethod()                     // a manual parameter depends on nothing
+
+        // An equivalent parameter may not also be an input, or the two could disagree.
+        for other in equivalents where other.manualFlag {
+            try other.makeUndefined()
+            try other.makeAutoAndUpdate()
+        }
     }
 
     private func makeAuto() {
@@ -295,10 +319,17 @@ public final class Param: ObservableObject, Identifiable {
             return
         }
 
-        if newValue != value {
+        if !isSameValue(newValue) {
             value = newValue
             try updateChildren()
         }
+    }
+
+    /// True if `newValue` is the current value to within round-off. Parameters that are linked
+    /// both ways, possibly in different units, rely on this to stop updating each other.
+    private func isSameValue(_ newValue: Double) -> Bool {
+        guard let old = value else { return false }
+        return abs(old - newValue) <= 1e-12 * max(1, abs(old), abs(newValue))
     }
 
     // MARK: Observer plumbing (replaces java.util.Observable / Observer)

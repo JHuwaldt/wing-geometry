@@ -288,6 +288,156 @@ public enum WingMethods {
         }
     }
 
+    // MARK: Scaled copies and adapters
+
+    /// factor · input, in the input's unit. Links values that are copies or halves of each other.
+    public static func ScaleFn(_ factor: Double, _ input: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [input]) { q in
+            factor == 1 ? q[0] : Quantity(value: q[0].value * factor, unit: q[0].unit)
+        }
+    }
+
+    public static func same(_ input: String) -> ClosureParamMethod { ScaleFn(1, input) }
+    public static func twice(_ input: String) -> ClosureParamMethod { ScaleFn(2, input) }
+    public static func half(_ input: String) -> ClosureParamMethod { ScaleFn(0.5, input) }
+
+    /// Adapts a method written for a full span: each input is multiplied by its factor in
+    /// `inputScales` (1 if there is none) and the result by `resultScale`.
+    public static func ScaledMethod(_ method: ClosureParamMethod, resultScale: Double = 1,
+                                    inputScales: [Double] = []) -> ScaledParamMethod {
+        ScaledParamMethod(method: method, resultScale: resultScale, inputScales: inputScales)
+    }
+
+    /// Wraps a method that takes a full span, given the semi-span as its first input.
+    public static func semiSpanInput(_ method: ClosureParamMethod) -> ScaledParamMethod {
+        ScaledMethod(method, inputScales: [2])
+    }
+
+    /// Wraps a method that calculates a full span, so that it calculates a semi-span.
+    public static func semiSpanResult(_ method: ClosureParamMethod) -> ScaledParamMethod {
+        ScaledMethod(method, resultScale: 0.5)
+    }
+
+    // MARK: Exposed wing
+    //
+    // The exposed wing is the trapezoid outside a fuselage of width W. Its root chord Cb is at
+    // the side of the body, and spanwise it is described by its semi-span be/2.
+
+    /// b = 2·(be/2) + W
+    public static func bfn_bExpHalf_W(_ bExpHalf: String, _ W: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [bExpHalf, W]) { q in
+            try .length(2 * q[0].meters + q[1].meters)
+        }
+    }
+
+    /// be/2 = (b − W) / 2. The fuselage must be narrower than the span.
+    public static func bExpHalffn_b_W(_ b: String, _ W: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [b, W], valid: { db in si(db, b) > si(db, W) }) { q in
+            try .length((q[0].meters - q[1].meters) / 2)
+        }
+    }
+
+    /// be/2 = (yMAC − W/2) / etaMAC
+    public static func bExpHalffn_yMAC_etaMAC_W(_ yMAC: String, _ etaMAC: String, _ W: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [yMAC, etaMAC, W], valid: { db in si(db, etaMAC) > 0 }) { q in
+            try .length((q[0].meters - 0.5 * q[2].meters) / q[1].dimensionless)
+        }
+    }
+
+    /// W = b − 2·(be/2), not allowed to be negative.
+    public static func Wffn_b_bExpHalf(_ b: String, _ bExpHalf: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [b, bExpHalf],
+                           valid: { db in si(db, b) >= 2 * si(db, bExpHalf) * (1 - 1e-12) }) { q in
+            try .length(max(0, q[0].meters - 2 * q[1].meters))
+        }
+    }
+
+    /// W = 2·xLEb / tan(sweepLE). Needs a swept leading edge and a result that is not negative.
+    public static func Wffn_xLEb_sweepLE(_ xLEb: String, _ sweepLE: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [xLEb, sweepLE], valid: { db in
+            let t = tan((try? db[sweepLE]?.quantity?.radians) ?? .nan)
+            return abs(t) > 1e-9 && si(db, xLEb) / t >= 0
+        }) { q in
+            try .length(2 * q[0].meters / tan(q[1].radians))
+        }
+    }
+
+    /// Cb = Cr − (Cr − Ct)·W / b
+    public static func Cbfn_Cr_Ct_b_W(_ Cr: String, _ Ct: String, _ b: String, _ W: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [Cr, Ct, b, W], valid: { db in si(db, b) > si(db, W) }) { q in
+            let (cr, ct) = try (q[0].meters, q[1].meters)
+            return try .length(cr - (cr - ct) * q[3].meters / q[2].meters)
+        }
+    }
+
+    /// Cb = xTEb − xLEb
+    public static func Cbfn_xTEb_xLEb(_ xTEb: String, _ xLEb: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [xTEb, xLEb], valid: { db in si(db, xTEb) >= si(db, xLEb) }) { q in
+            try .length(q[0].meters - q[1].meters)
+        }
+    }
+
+    /// Cr = Cb + (Cb − Ct)·W / (2·be/2)
+    public static func Crfn_Cb_Ct_bExpHalf_W(_ Cb: String, _ Ct: String, _ bExpHalf: String,
+                                             _ W: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [Cb, Ct, bExpHalf, W]) { q in
+            let (cb, ct) = try (q[0].meters, q[1].meters)
+            return try .length(cb + (cb - ct) * q[3].meters / (2 * q[2].meters))
+        }
+    }
+
+    /// etaMAC = (yMAC − W/2) / (be/2)
+    public static func etaMACExpfn_yMAC_bExpHalf_W(_ yMAC: String, _ bExpHalf: String,
+                                                   _ W: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [yMAC, bExpHalf, W]) { q in
+            try .ratio((q[0].meters - 0.5 * q[2].meters) / q[1].meters)
+        }
+    }
+
+    /// yMAC = W/2 + etaMAC·(be/2)
+    public static func yMACExpfn_etaMAC_bExpHalf_W(_ etaMAC: String, _ bExpHalf: String,
+                                                   _ W: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [etaMAC, bExpHalf, W]) { q in
+            try .length(0.5 * q[2].meters + q[0].dimensionless * q[1].meters)
+        }
+    }
+
+    /// sweepLE = atan( 2·xLEb / W )
+    public static func sweepLEfn_xLEb_W(_ xLEb: String, _ W: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [xLEb, W], valid: { db in si(db, W) > 0 }) { q in
+            try .angle(atan(2 * q[0].meters / q[1].meters))
+        }
+    }
+
+    /// xLEb = W/2 · tan(sweepLE)
+    public static func xLEbfn_W_sweepLE(_ W: String, _ sweepLE: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [W, sweepLE]) { q in
+            try .length(0.5 * q[0].meters * tan(q[1].radians))
+        }
+    }
+
+    /// xLEb = xTEb − Cb
+    public static func xLEbfn_xTEb_Cb(_ xTEb: String, _ Cb: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [xTEb, Cb]) { q in
+            try .length(q[0].meters - q[1].meters)
+        }
+    }
+
+    /// xTEb = xLEb + Cb
+    public static func xTEbfn_xLEb_Cb(_ xLEb: String, _ Cb: String) -> ClosureParamMethod {
+        ClosureParamMethod(inputs: [xLEb, Cb]) { q in
+            try .length(q[0].meters + q[1].meters)
+        }
+    }
+
+    /// The current value of a length (in meters) or a ratio, for `validInputs` checks. Only called
+    /// once all of a method's inputs are defined; NaN (which fails any comparison) otherwise.
+    /// Not for angles: Foundation's base unit for those is degrees.
+    private static func si(_ db: ParamDatabase, _ label: String) -> Double {
+        guard let q = db[label]?.quantity else { return .nan }
+        return q.converted(to: type(of: q.unit).baseUnit()).value
+    }
+
     // MARK: Verifiers
     //
     // Java showed a dialog from inside the verifier. These just return the correction and a
@@ -315,6 +465,13 @@ public enum WingMethods {
         guard q.value <= 0 else { return .valid }
         return .corrected(Quantity(value: 1, unit: q.unit),
                           message: "Aspect Ratio must be a non-zero positive number!")
+    }
+
+    /// Fuselage width must not be negative; otherwise it becomes 0.
+    public static let WfVerifier: ParamVerifier = { q in
+        guard q.value < 0 else { return .valid }
+        return .corrected(Quantity(value: 0, unit: q.unit),
+                          message: "Fuselage width must not be less than zero!")
     }
 
     /// Chord lengths must not be negative; otherwise they become 1.
@@ -356,5 +513,25 @@ public enum WingMethods {
         guard q.value <= 0 else { return .valid }
         return .corrected(Quantity(value: 1, unit: q.unit),
                           message: "Spanwise Location of the MAC must be greater than zero!")
+    }
+}
+
+/// Another method with its inputs and result scaled (Java: `ScaledMethod`).
+public struct ScaledParamMethod: ParamMethod {
+    let method: ClosureParamMethod
+    let resultScale: Double
+    let inputScales: [Double]
+
+    public var inputLabels: [String] { method.inputLabels }
+
+    public func validInputs(_ db: ParamDatabase) -> Bool { method.validInputs(db) }
+
+    public func calc(_ inputs: [Quantity]) throws -> Quantity {
+        let scaled = inputs.enumerated().map { i, q in
+            i < inputScales.count && inputScales[i] != 1
+                ? Quantity(value: q.value * inputScales[i], unit: q.unit) : q
+        }
+        let result = try method.calc(scaled)
+        return resultScale == 1 ? result : Quantity(value: result.value * resultScale, unit: result.unit)
     }
 }

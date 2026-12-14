@@ -83,22 +83,29 @@ public final class WingDocument: ReferenceFileDocument {
 
     private func recordEdit(of param: Param, undoManager: UndoManager?,
                             _ change: () throws -> String?) throws -> String? {
-        let before = param.snapshot()
+        // Entering a value also releases an equivalent input (bw when bp is typed, say), so
+        // that one has to be remembered too.
+        let params = [param] + param.equivalents.filter { $0.isManuallyInput }
+        let before = params.map { $0.snapshot() }
         let notice = try change()
-        let after = param.snapshot()
-        registerUndo(of: param, restoring: before, otherwise: after, undoManager: undoManager)
+        let after = params.map { $0.snapshot() }
+        registerUndo(of: params, restoring: before, otherwise: after,
+                     actionName: "Change \(param.label)", undoManager: undoManager)
         return notice
     }
 
-    /// Registers "put `target` back"; when that runs it registers the opposite, so undo and redo alternate.
-    private func registerUndo(of param: Param, restoring target: Param.Snapshot, otherwise opposite: Param.Snapshot,
+    /// Registers "put `target` back"; when that runs it registers the opposite, so undo and redo
+    /// alternate. The edited param comes first, so its equivalents are restored after it.
+    private func registerUndo(of params: [Param], restoring target: [Param.Snapshot],
+                              otherwise opposite: [Param.Snapshot], actionName: String,
                               undoManager: UndoManager?) {
         guard let undoManager else { return }
         undoManager.registerUndo(withTarget: self) { document in
-            try? param.restore(target)
-            document.registerUndo(of: param, restoring: opposite, otherwise: target, undoManager: undoManager)
+            for (param, snapshot) in zip(params, target) { try? param.restore(snapshot) }
+            document.registerUndo(of: params, restoring: opposite, otherwise: target,
+                                  actionName: actionName, undoManager: undoManager)
         }
-        undoManager.setActionName("Change \(param.label)")
+        undoManager.setActionName(actionName)
     }
 
     /// Resets everything, then loads `file` (including the units it was saved with). Undoable.

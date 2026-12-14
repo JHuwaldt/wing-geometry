@@ -134,7 +134,8 @@ final class WgeomFileTests: XCTestCase {
         XCTAssertEqual(saved.inputs.map(\.label), ["bw", "Crw", "Ct", "SweepLE"])
         XCTAssertEqual(saved.outputs.map(\.label),
                        ["ARw", "Sw", "taperw", "MACw", "EtaMACw", "yMACw", "xMACw", "xMAC4w",
-                        "Sweep1/4c", "SweepTE"])
+                        "Sweep1/4c", "SweepTE", "bp", "ARp", "Sp", "Crp", "taperp", "MACp",
+                        "EtaMACp", "yMACp", "xMACp", "xMAC4p"])
 
         let text = String(decoding: saved.encoded(), as: UTF8.self)
         XCTAssertTrue(text.contains("<Inputs>"))
@@ -146,7 +147,7 @@ final class WgeomFileTests: XCTestCase {
 
         let copy = try WingDatabase.make()
         try reread.apply(to: copy)
-        for label in WingDatabase.labels {
+        for label in WingDatabase.fullLabels + WingDatabase.panelLabels {
             let a = try XCTUnwrap(original[label]?.value, label)
             let b = try XCTUnwrap(copy[label]?.value, label)
             XCTAssertEqual(a, b, accuracy: 1e-9, label)

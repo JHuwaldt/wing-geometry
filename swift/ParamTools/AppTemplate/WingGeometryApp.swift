@@ -3,6 +3,11 @@ import WingGeomUI
 
 @main
 struct WingGeometryApp: App {
+    #if os(macOS)
+    // No empty window beside the documents restored from the last quit.
+    @NSApplicationDelegateAdaptor private var launchDelegate: LaunchDelegate
+    #endif
+
     var body: some Scene {
         DocumentGroup(newDocument: { WingDocument() }) { file in
             WingGeomView(document: file.document,

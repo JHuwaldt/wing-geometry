@@ -3,6 +3,11 @@ import WingGeomUI
 
 @main
 struct WingGeometryApp: App {
+    #if os(macOS)
+    // No empty window beside the documents restored from the last quit.
+    @NSApplicationDelegateAdaptor private var launchDelegate: LaunchDelegate
+    #endif
+
     init() {
         // Start with a new wing if no document was open at the last quit (instead of the Open panel).
         LaunchBehavior.openUntitledDocumentAtLaunch()

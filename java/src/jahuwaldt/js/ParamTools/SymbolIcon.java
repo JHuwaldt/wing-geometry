@@ -26,6 +26,8 @@ import java.awt.font.FontRenderContext;
 import java.awt.font.GlyphVector;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.List;
 import static java.util.Objects.requireNonNull;
 import javax.swing.Icon;
 
@@ -82,13 +84,35 @@ public class SymbolIcon implements Icon {
      *                  (typically used for upper case Greek letters such as Λ).
      */
     public SymbolIcon(String symbol, String subscript, boolean upright) {
+        this(symbol, subscript, upright, null);
+    }
+
+    /**
+     * Construct a symbol icon with an italic symbol and text following the subscript.
+     *
+     * @param symbol    The main symbol, such as "b". May not be null.
+     * @param subscript The subscript, such as "e". May be null or empty for none.
+     * @param suffix    Upright text drawn after the subscript at full size, such as "/2".
+     *                  May be null or empty for none.
+     */
+    public SymbolIcon(String symbol, String subscript, String suffix) {
+        this(symbol, subscript, false, suffix);
+    }
+
+    private SymbolIcon(String symbol, String subscript, boolean upright, String suffix) {
         requireNonNull(symbol);
         Font symFont = new Font(FONT_FAMILY, upright ? Font.PLAIN : Font.ITALIC, SYMBOL_SIZE);
         Font subFont = new Font(FONT_FAMILY, Font.ITALIC, SUB_SIZE);
 
         Run sym = new Run(symbol, symFont, 0);
         Run sub = (subscript == null || subscript.isEmpty()) ? null : new Run(subscript, subFont, SUB_DROP);
-        _runs = sub == null ? new Run[]{sym} : new Run[]{sym, sub};
+        List<Run> runs = new ArrayList<>();
+        runs.add(sym);
+        if (sub != null)
+            runs.add(sub);
+        if (suffix != null && !suffix.isEmpty())
+            runs.add(new Run(suffix, new Font(FONT_FAMILY, Font.PLAIN, SYMBOL_SIZE), 0));
+        _runs = runs.toArray(new Run[0]);
 
         //  Lay the runs out left to right and find the overall bounds relative to the baseline.
         double x = PAD, top = 0, bottom = 0;

@@ -20,6 +20,8 @@
  */
 
 import jahuwaldt.js.ParamTools.AutoParam;
+import jahuwaldt.js.ParamTools.Param;
+import jahuwaldt.js.ParamTools.ParamDatabase;
 import jahuwaldt.tools.math.MathTools;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
@@ -31,6 +33,7 @@ import java.util.Observable;
 import java.util.Observer;
 import java.util.ResourceBundle;
 import javax.measure.unit.SI;
+import javax.measure.unit.Unit;
 import javax.swing.JPanel;
 
 /**
@@ -42,6 +45,13 @@ import javax.swing.JPanel;
  * @version November 30, 2026
  */
 public class TopViewPanel extends JPanel implements Observer {
+
+    /**
+     * The planforms that can be drawn.
+     */
+    public enum View {
+        FULL, EXPOSED, PANEL
+    }
 
     //  Default values for the key parameters.
     private static final float DEFAULT_CR = 1;			//  meters
@@ -71,35 +81,38 @@ public class TopViewPanel extends JPanel implements Observer {
     private AffineTransform at = AffineTransform.getScaleInstance(scale, scale);
 
     //  The geometry we are drawing.
-    private final AutoParam crParam;		//  Root chord
-    private final AutoParam ctParam;		//  Tip chord
-    private final AutoParam bParam;         //  Span length
-    private final AutoParam SweepLEParam;   //  Leading edge sweep angle.
+    private final ParamDatabase pdb;
+
+    //  Which planform is being drawn.
+    private View view = View.FULL;
 
     /**
-     * The constructor for this class.
+     * Construct a top view of the wings described by the parameters in a database.
      *
-     * @param resBundle The resource bundle for this panels resources.
-     * @param cr Root chord length
-     * @param ct Tip chord length
-     * @param b Wing span length
-     * @param SweepLE Leading edge sweep angle
+     * @param resBundle The resources for this panel.
+     * @param pdb       Database containing the wing parameters.
      */
     @SuppressWarnings({"LeakingThisInConstructor", "OverridableMethodCallInConstructor"})
-    public TopViewPanel(ResourceBundle resBundle, AutoParam cr, AutoParam ct, AutoParam b, AutoParam SweepLE) {
+    public TopViewPanel(ResourceBundle resBundle, ParamDatabase pdb) {
         this.resBundle = resBundle;
-        this.crParam = cr;
-        this.ctParam = ct;
-        this.bParam = b;
-        this.SweepLEParam = SweepLE;
+        this.pdb = pdb;
 
-        //  Link this object an observer of these parameters.
-        cr.addObserver(this);
-        ct.addObserver(this);
-        b.addObserver(this);
-        SweepLE.addObserver(this);
+        //  Link this object an observer of the parameters that affect the drawing.
+        for (String label : new String[]{"bw", "Crw", "Ctw", "SweepLEw",
+            "Wf", "be/2", "Cb", "Cte", "SweepLEe", "bp", "Crp", "Ctp", "SweepLEp"})
+            ((AutoParam)pdb.get(label)).addObserver(this);
 
         this.setBackground(Color.white);
+    }
+
+    /**
+     * Set which planform is drawn.
+     *
+     * @param view The planform to draw.
+     */
+    public void setView(View view) {
+        this.view = view;
+        repaint();
     }
 
     /**
@@ -312,44 +325,97 @@ public class TopViewPanel extends JPanel implements Observer {
     }
 
     /**
-     * Method that returns the name of this view. This method returns "Wing Planform".
+     * Returns the name of the view being drawn.
      */
     private String getViewName() {
-        return resBundle.getString("topViewName");
+        switch (view) {
+            case EXPOSED:
+                return resBundle.getString("topViewNameExposed");
+            case PANEL:
+                return resBundle.getString("topViewNamePanel");
+            default:
+                return resBundle.getString("topViewName");
+        }
     }
 
     /**
-     * Method that renders the model geometry as a wireframe.
+     * Draw the planform for the current view. The parts that belong to the view are drawn
+     * with a thick solid line and the rest of the full wing with a thin dashed one.
      */
     private void renderWingGeometry(Graphics2D gc) {
+        float bo2 = getSpanLength() / 2;
+        float cr = getCrLength(), ct = getCtLength(), sweep = getSweepLE();
+        GeneralPath right = createPanel(0, 0, bo2, cr, ct, sweep);
+        GeneralPath left = createPanel(0, 0, -bo2, cr, ct, sweep);
+        Stroke dashed = new BasicStroke(0.00035F * modelScaleDenom, BasicStroke.CAP_BUTT,
+                BasicStroke.JOIN_MITER, 10,
+                new float[]{0.0015F * modelScaleDenom, 0.0012F * modelScaleDenom}, 0);
 
-        gc.setStroke(thickLine);
+        switch (view) {
+            case EXPOSED: {
+                gc.setStroke(dashed);
+                gc.draw(right);
+                gc.draw(left);
 
-        double b = getSpanLength();
-        float bo2 = (float)(b/2);
-        float xt = (float)(bo2*Math.tan(getSweepLE()));
+                //  The sides of the fuselage.
+                float w2 = getFuselageWidth() / 2;
+                if (w2 > 0) {
+                    gc.setStroke(new BasicStroke(0.00035F * modelScaleDenom));
+                    float length = getMaxY() - getMinY();
+                    float top = getMinY() - 0.15F * length;
+                    float bottom = getMaxY() + 0.15F * length;
+                    gc.draw(new Line2D.Float(w2, top, w2, bottom));
+                    gc.draw(new Line2D.Float(-w2, top, -w2, bottom));
+                }
 
-        //  Draw right-hand side.
+                //  The exposed panels.
+                float be2 = value("be/2", SI.METER, bo2 - w2);
+                float cb = value("Cb", SI.METER, cr - (cr - ct) * w2 / bo2);
+                float cte = value("Cte", SI.METER, ct);
+                float sweepE = value("SweepLEe", SI.RADIAN, sweep);
+                float xLEb = (float)(w2 * Math.tan(sweepE));
+                gc.setStroke(thickLine);
+                gc.draw(createPanel(w2, xLEb, w2 + be2, cb, cte, sweepE));
+                gc.draw(createPanel(-w2, xLEb, -w2 - be2, cb, cte, sweepE));
+                break;
+            }
+
+            case PANEL: {
+                gc.setStroke(dashed);
+                gc.draw(left);
+                gc.setStroke(thickLine);
+                gc.draw(createPanel(0, 0, value("bp", SI.METER, bo2), value("Crp", SI.METER, cr),
+                        value("Ctp", SI.METER, ct), value("SweepLEp", SI.RADIAN, sweep)));
+                break;
+            }
+
+            default:
+                gc.setStroke(thickLine);
+                gc.draw(right);
+                gc.draw(left);
+                break;
+        }
+    }
+
+    /**
+     * Create the outline of one trapezoidal wing panel.
+     *
+     * @param y0    Spanwise location of the root.
+     * @param x0    Longitudinal location of the root leading edge.
+     * @param yTip  Spanwise location of the tip.
+     * @param cr    Root chord.
+     * @param ct    Tip chord.
+     * @param sweep Leading edge sweep in radians.
+     */
+    private static GeneralPath createPanel(float y0, float x0, float yTip, float cr, float ct, float sweep) {
+        float xt = x0 + (float)(Math.abs(yTip - y0) * Math.tan(sweep));
         GeneralPath polygon = new GeneralPath(GeneralPath.WIND_EVEN_ODD, 5);
-
-        polygon.moveTo(0, 0);
-        polygon.lineTo(bo2, xt);
-        polygon.lineTo(bo2, xt+getCtLength());
-        polygon.lineTo(0, getCrLength());
+        polygon.moveTo(y0, x0);
+        polygon.lineTo(yTip, xt);
+        polygon.lineTo(yTip, xt + ct);
+        polygon.lineTo(y0, x0 + cr);
         polygon.closePath();
-
-        gc.draw(polygon);
-
-        //  Draw left-hand side.
-        polygon = new GeneralPath(GeneralPath.WIND_EVEN_ODD, 5);
-
-        polygon.moveTo(0, 0);
-        polygon.lineTo(-bo2, xt);
-        polygon.lineTo(-bo2, xt+getCtLength());
-        polygon.lineTo(0, getCrLength());
-        polygon.closePath();
-
-        gc.draw(polygon);
+        return polygon;
     }
 
     /**
@@ -387,47 +453,58 @@ public class TopViewPanel extends JPanel implements Observer {
     }
 
     /**
-     * Method that returns the root chord length (in meters) if defined, else it
-     * returns a default value.
+     * Returns true if the parameter has a value.
+     */
+    private boolean isDefined(String label) {
+        return pdb.get(label).isDefined();
+    }
+
+    /**
+     * Returns the value of a parameter in the specified units, or a default if it is
+     * undefined.
+     */
+    @SuppressWarnings("unchecked")
+    private float value(String label, Unit unit, float defaultValue) {
+        Param param = pdb.get(label);
+        return param.isDefined() ? (float)param.get().doubleValue(unit) : defaultValue;
+    }
+
+    /**
+     * Returns the fuselage width, or zero if it is not defined.
+     */
+    private float getFuselageWidth() {
+        return value("Wf", SI.METER, 0);
+    }
+
+    /**
+     * Returns the full wing root chord, estimated from the exposed wing if necessary.
      */
     private float getCrLength() {
-        if (crParam.isDefined())
-            return (float)crParam.get().doubleValue(SI.METER);
-        else
-            return DEFAULT_CR;
+        return value("Crw", SI.METER, value("Cb", SI.METER, DEFAULT_CR));
     }
 
     /**
-     * Method that returns the tip chord length (in meters) if defined, else it
-     * returns a default value.
+     * Returns the tip chord.
      */
     private float getCtLength() {
-        if (ctParam.isDefined())
-            return (float)ctParam.get().doubleValue(SI.METER);
-        else
-            return DEFAULT_CT;
+        return value("Ctw", SI.METER, value("Cte", SI.METER, DEFAULT_CT));
     }
 
     /**
-     * Method that returns the span length (in meters) if defined, else it
-     * returns a default value.
+     * Returns the full wing span, estimated from the exposed wing if necessary.
      */
     private float getSpanLength() {
-        if (bParam.isDefined())
-            return (float)bParam.get().doubleValue(SI.METER);
-        else
-            return DEFAULT_SPAN;
+        float span = DEFAULT_SPAN;
+        if (isDefined("be/2"))
+            span = 2 * value("be/2", SI.METER, 0) + getFuselageWidth();
+        return value("bw", SI.METER, span);
     }
 
     /**
-     * Method that returns the leading edge sweep (in radians) if defined, else
-     * it returns a default value.
+     * Returns the leading edge sweep angle in radians.
      */
     private float getSweepLE() {
-        if (SweepLEParam.isDefined())
-            return (float)SweepLEParam.get().doubleValue(SI.RADIAN);
-        else
-            return DEFAULT_SWEEPLE;
+        return value("SweepLEw", SI.RADIAN, value("SweepLEe", SI.RADIAN, DEFAULT_SWEEPLE));
     }
 
     /**

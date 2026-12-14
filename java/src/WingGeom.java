@@ -22,11 +22,9 @@ import jahuwaldt.io.FileUtils;
 import jahuwaldt.io.JarUtils;
 import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.js.param.Parameter;
-import jahuwaldt.js.pmethods.winggeom.*;
 import jahuwaldt.swing.SplashScreen;
 import jahuwaldt.swing.*;
 import jahuwaldt.util.BrowserHelp;
-import jahuwaldt.util.GeneralFormat;
 import java.awt.*;
 import java.awt.desktop.*;
 import java.awt.event.ActionEvent;
@@ -49,11 +47,6 @@ import java.util.jar.JarEntry;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
-import javax.measure.quantity.Area;
-import javax.measure.quantity.Dimensionless;
-import javax.measure.unit.NonSI;
-import javax.measure.unit.SI;
-import javax.measure.unit.Unit;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.HyperlinkEvent;
@@ -76,7 +69,7 @@ import javolution.xml.stream.XMLStreamException;
  */
 public class WingGeom extends MDIApplication {
     private static final short  WIN_WIDTH = 640;    //  Application frame width & height.
-    private static final short  WIN_HEIGHT = 650;
+    private static final short  WIN_HEIGHT = 780;
     
     //  A count of how many windows have been opened.
     private static int _windowCount = 0;
@@ -679,23 +672,6 @@ public class WingGeom extends MDIApplication {
             //  Initialize the parameters used in this program.
             initParams();
 
-            //  Display input boxes for all the parameters in this window.
-            List<String> pLabels = new ArrayList();
-            pLabels.add("bw");
-            pLabels.add("ARw");
-            pLabels.add("Sw");
-            pLabels.add("Crw");
-            pLabels.add("Ctw");
-            pLabels.add("taperw");
-            pLabels.add("SweepLEw");
-            pLabels.add("Sweep1/4cw");
-            pLabels.add("SweepTEw");
-            pLabels.add("MACw");
-            pLabels.add("EtaMACw");
-            pLabels.add("yMACw");
-            pLabels.add("xMACw");
-            pLabels.add("xMAC4w");
-
             //  Layout the content of the frame.
             Container cp = this.getContentPane();
             cp.setLayout(new BorderLayout());
@@ -706,12 +682,20 @@ public class WingGeom extends MDIApplication {
                     MessageFormat.format(RESBUNDLE.getString("infoRgnLabel2Msg"), RESBUNDLE.getString("appAuthor")),
                     RESBUNDLE.getString("appModDate")), BorderLayout.NORTH);
 
-            //  Add the input parameters to be displayed to the window.
-            cp.add(new ParamDBInputPanel(_pdb, pLabels, 3, RESBUNDLE, null), BorderLayout.CENTER);
-
             //  Create and link the geometry generator to the appropriate parameters.
-            _geomView = new TopViewPanel(RESBUNDLE, (AutoParam)_pdb.get("Crw"), (AutoParam)_pdb.get("Ctw"),
-                    (AutoParam)_pdb.get("bw"), (AutoParam)_pdb.get("SweepLEw"));
+            _geomView = new TopViewPanel(RESBUNDLE, _pdb);
+
+            //  Add a tab of input parameters for each type of wing.
+            JTabbedPane tabs = new JTabbedPane();
+            tabs.addTab(RESBUNDLE.getString("fullWingTab"), createInputTab(WingParams.FULL_LABELS));
+            tabs.addTab(RESBUNDLE.getString("exposedWingTab"), createInputTab(WingParams.EXPOSED_LABELS));
+            tabs.addTab(RESBUNDLE.getString("wingPanelTab"), createInputTab(WingParams.PANEL_LABELS));
+
+            //  Have the drawing show the wing on the selected tab.
+            tabs.addChangeListener(e
+                    -> _geomView.setView(TopViewPanel.View.values()[tabs.getSelectedIndex()]));
+            cp.add(tabs, BorderLayout.CENTER);
+
             _geomView.setPreferredSize(new Dimension(640, 250));
 
             //  Add the geometry pane to the lower part of the window.
@@ -762,6 +746,16 @@ public class WingGeom extends MDIApplication {
                 }
             });
 
+        }
+
+        /**
+         * Creates a panel of input fields for the listed parameters. The fields stay at
+         * the top of the panel when it is taller than they need.
+         */
+        private JPanel createInputTab(List<String> labels) throws MalformedURLException {
+            JPanel panel = new JPanel(new BorderLayout());
+            panel.add(new ParamDBInputPanel(_pdb, labels, 3, RESBUNDLE, null), BorderLayout.NORTH);
+            return panel;
         }
 
         /**
@@ -851,236 +845,7 @@ public class WingGeom extends MDIApplication {
          * Initialize all the parameter objects used by this program.
          */
         private void initParams() throws Exception {
-            GeneralFormat nf = new GeneralFormat();
-
-            Unit[] areaUnits = {
-                NonSI.SQUARE_FOOT,
-                NonSI.SQUARE_INCH,
-                SI.SQUARE_METRE,
-                SI.CENTIMETER.times(SI.CENTIMETER).asType(Area.class)};
-            Unit[] lengthUnits = {
-                NonSI.FOOT,
-                NonSI.INCH,
-                SI.METER,
-                SI.CENTIMETER};
-            Unit[] angularUnits = {NonSI.DEGREE_ANGLE, SI.RADIAN};
-
-            //  Get reference to the Help button image.
-            URL helpIconURL = getResource("helpIconImg");
-
-            //  Create an object to contain the inputs we are using.
-            AutoParamInputs inputs = new AutoParamInputs();
-            inputs.theDatabase = _pdb;
-
-            //  bw parameter
-            //  Fill in the inputs data structure.
-            inputs.label = "bw";
-            inputs.desc = RESBUNDLE.getString("bwToolTip");
-            inputs.symbolIcon = new SymbolIcon("b", "w");
-            inputs.theUnits = NonSI.FOOT;
-            inputs.availUnits = lengthUnits;
-            inputs.verifierMethod = new bVerifier();
-            //  Create the parameter object (automatically stored in _pdb through inputs.theDatabase).
-            AutoParam aParam = new AutoParam(inputs);
-            //  Add a number formatter for this parameter.
-            aParam.setNumberFormat(nf);
-            //  Add help information for this parameter.
-            aParam.setHelp(helpIconURL, getHelp("bw.html"));
-            //  Add calculation methods.
-            aParam.addMethod(new bfn_S_AR("Sw", "ARw"));
-            aParam.addMethod(new bfn_S_Cr_Ct("Sw", "Crw", "Ctw"));
-            aParam.addMethod(new bfn_AR_Cr_Ct("ARw", "Crw", "Ctw"));
-            aParam.addMethod(new bfn_yMAC_etaMAC("yMACw", "EtaMACw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  ARw parameter
-            inputs.label = "ARw";
-            inputs.desc = RESBUNDLE.getString("ARwToolTip");
-            inputs.symbolIcon = new SymbolIcon("AR", "w");
-            inputs.theUnits = Dimensionless.UNIT;
-            inputs.availUnits = null;
-            inputs.verifierMethod = new ARVerifier();
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("ARw.html"));
-            aParam.addMethod(new ARfn_b_S("bw", "Sw"));
-            aParam.addMethod(new ARfn_b_Cr_Ct("bw", "Crw", "Ctw"));
-            aParam.addMethod(new ARfn_sweepLE_sweep4_taper("SweepLEw", "Sweep1/4cw", "taperw"));
-            aParam.addMethod(new ARfn_sweepLE_sweepTE_taper("SweepLEw", "SweepTEw", "taperw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  Sw parameter
-            inputs.label = "Sw";
-            inputs.desc = RESBUNDLE.getString("SwToolTip");
-            inputs.symbolIcon = new SymbolIcon("S", "w");
-            inputs.theUnits = NonSI.SQUARE_FOOT;
-            inputs.availUnits = areaUnits;
-            inputs.verifierMethod = new SVerifier();
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("Sw.html"));
-            aParam.addMethod(new Sfn_b_AR("bw", "ARw"));
-            aParam.addMethod(new Sfn_b_Cr_Ct("bw", "Crw", "Ctw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  Crw parameter
-            inputs.label = "Crw";
-            inputs.desc = RESBUNDLE.getString("CrwToolTip");
-            inputs.symbolIcon = new SymbolIcon("c", "Rw");
-            inputs.theUnits = NonSI.FOOT;
-            inputs.availUnits = lengthUnits;
-            inputs.verifierMethod = new ChordVerifier();
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("Crw.html"));
-            aParam.addMethod(new Crfn_S_b_Ct("Sw", "bw", "Ctw"));
-            aParam.addMethod(new Crfn_taper_Ct("taperw", "Ctw"));
-            aParam.addMethod(new Crfn_S_b_taper("Sw", "bw", "taperw"));
-            aParam.addMethod(new Crfn_Cbar_taper("MACw", "taperw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  Ctw parameter
-            inputs.label = "Ctw";
-            inputs.desc = RESBUNDLE.getString("CtwToolTip");
-            inputs.symbolIcon = new SymbolIcon("c", "Tw");
-            inputs.theUnits = NonSI.FOOT;
-            inputs.availUnits = lengthUnits;
-            inputs.verifierMethod = new ChordVerifier();
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("Ctw.html"));
-            aParam.addMethod(new Ctfn_S_b_Cr("Sw", "bw", "Crw"));
-            aParam.addMethod(new Ctfn_taper_Cr("taperw", "Crw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  Taper ratio parameter
-            inputs.label = "taperw";
-            inputs.desc = RESBUNDLE.getString("taperwToolTip");
-            inputs.symbolIcon = new SymbolIcon("\u03BB", "w");
-            inputs.theUnits = Dimensionless.UNIT;
-            inputs.availUnits = null;
-            inputs.verifierMethod = new taperVerifier();
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("taperw.html"));
-            aParam.addMethod(new taperfn_Cr_Ct("Crw", "Ctw"));
-            aParam.addMethod(new taperfn_Cr_Cbar("Crw", "MACw"));
-            aParam.addMethod(new taperfn_etaMAC("EtaMACw"));
-            aParam.addMethod(new taperfn_swpLE_swp4_AR("SweepLEw", "Sweep1/4cw", "ARw"));
-            aParam.addMethod(new taperfn_swpLE_swpTE_AR("SweepLEw", "SweepTEw", "ARw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  MACw parameter
-            inputs.label = "MACw";
-            inputs.desc = RESBUNDLE.getString("MACwToolTip");
-            inputs.symbolIcon = new SymbolIcon("c\u0304", "w");
-            inputs.theUnits = NonSI.FOOT;
-            inputs.availUnits = lengthUnits;
-            inputs.verifierMethod = new ChordVerifier();
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("Cbarw.html"));
-            aParam.addMethod(new Cbarfn_Cr_taper("Crw", "taperw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  EtaMACw parameter
-            inputs.label = "EtaMACw";
-            inputs.desc = RESBUNDLE.getString("EtaMACwToolTip");
-            inputs.symbolIcon = new SymbolIcon("\u03B7", "c\u0304w");
-            inputs.theUnits = Dimensionless.UNIT;
-            inputs.availUnits = null;
-            inputs.verifierMethod = new EtaMACVerifier();
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("etaMACw.html"));
-            aParam.addMethod(new etaMACfn_taper("taperw"));
-            aParam.addMethod(new etaMACfn_yMAC_b("yMACw", "bw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  yMACw parameter
-            inputs.label = "yMACw";
-            inputs.desc = RESBUNDLE.getString("yMACwToolTip");
-            inputs.symbolIcon = new SymbolIcon("y", "c\u0304w");
-            inputs.theUnits = NonSI.FOOT;
-            inputs.availUnits = lengthUnits;
-            inputs.verifierMethod = new yMACVerifier();
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("yMACw.html"));
-            aParam.addMethod(new yMACfn_etaMAC_b("EtaMACw", "bw"));
-            aParam.addMethod(new yMACfn_xMAC_sweepLE("xMACw", "SweepLEw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  xMACw parameter
-            inputs.label = "xMACw";
-            inputs.desc = RESBUNDLE.getString("xMACwToolTip");
-            inputs.symbolIcon = new SymbolIcon("x", "c\u0304w");
-            inputs.theUnits = NonSI.FOOT;
-            inputs.availUnits = lengthUnits;
-            inputs.verifierMethod = null;
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("xMACw.html"));
-            aParam.addMethod(new xMACfn_yMAC_sweepLE("yMACw", "SweepLEw"));
-            aParam.addMethod(new xMACfn_xMAC4_Cbar("xMAC4w", "MACw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  xMAC4w parameter
-            inputs.label = "xMAC4w";
-            inputs.desc = RESBUNDLE.getString("xMAC4wToolTip");
-            inputs.symbolIcon = new SymbolIcon("x", "c\u0304/4w");
-            inputs.theUnits = NonSI.FOOT;
-            inputs.availUnits = lengthUnits;
-            inputs.verifierMethod = null;
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("xMAC4w.html"));
-            aParam.addMethod(new xMAC4fn_xMAC_Cbar("xMACw", "MACw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  SweepLEw parameter
-            inputs.label = "SweepLEw";
-            inputs.desc = RESBUNDLE.getString("SweepLEwToolTip");
-            inputs.symbolIcon = new SymbolIcon("\u039B", "LEw", true);
-            inputs.theUnits = NonSI.DEGREE_ANGLE;
-            inputs.availUnits = angularUnits;
-            inputs.verifierMethod = null;
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("sweepLEw.html"));
-            aParam.addMethod(new sweepLEfn_sweep4_AR_taper("Sweep1/4cw", "ARw", "taperw"));
-            aParam.addMethod(new sweepLEfn_sweepTE_AR_taper("SweepTEw", "ARw", "taperw"));
-            aParam.addMethod(new sweepLEfn_xMAC_yMAC("xMACw", "yMACw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  Sweep1/4cw parameter
-            inputs.label = "Sweep1/4cw";
-            inputs.desc = RESBUNDLE.getString("Sweep4cwToolTip");
-            inputs.symbolIcon = new SymbolIcon("\u039B", "c\u0304/4w", true);
-            inputs.theUnits = NonSI.DEGREE_ANGLE;
-            inputs.availUnits = angularUnits;
-            inputs.verifierMethod = null;
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("sweep4w.html"));
-            aParam.addMethod(new sweep4fn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  SweepTEw parameter
-            inputs.label = "SweepTEw";
-            inputs.desc = RESBUNDLE.getString("SweepTEwToolTip");
-            inputs.symbolIcon = new SymbolIcon("\u039B", "TEw", true);
-            inputs.theUnits = NonSI.DEGREE_ANGLE;
-            inputs.availUnits = angularUnits;
-            inputs.verifierMethod = null;
-            aParam = new AutoParam(inputs);
-            aParam.setNumberFormat(nf);
-            aParam.setHelp(helpIconURL, getHelp("sweepTEw.html"));
-            aParam.addMethod(new sweepTEfn_sweepLE_AR_taper("SweepLEw", "ARw", "taperw"));
-            aParam.addObserver(this);   //  Add this window as an observer.
-
-            //  Have each parameter link up with the parameters that it depends on.
-            AutoParam.linkAllParams(_pdb);
+            WingParams.build(_pdb, RESBUNDLE, this, getResource("helpIconImg"), this::getHelp);
         }
 
         /**

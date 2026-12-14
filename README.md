@@ -15,6 +15,17 @@ Each version keeps its own `AboutBoxText.html`, because their library credits di
 History before the move to Git comes from the Subversion trunk (r2–r149); each of those
 commits ends with an `svn-revision:` line, and the `rel_*` tags mark the old releases.
 
+## Tabs (Java version)
+
+- **Full Wing** (subscript *w*): the whole trapezoidal wing.
+- **Exposed Wing** (*e*): the wing outside a fuselage of constant width *Wf*. Span is shown
+  as the semi-span *be/2*; *cb* is the chord at the side of the body, and *xLEb*/*xTEb* are
+  its leading and trailing edges. Longitudinal locations are from the full wing apex.
+- **Wing Panel** (*p*): one half of the wing.
+
+The tabs are linked both ways (see `java/src/WingParams.java`). The Swift version does not
+have the Exposed Wing and Wing Panel tabs yet.
+
 ## Java
 ```
 cd java

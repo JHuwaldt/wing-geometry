@@ -50,6 +50,59 @@ public enum HelpLibrary {
     }
 }
 
+/// The help page itself, or what was looked for if it isn't in the app.
+private struct HelpContent: View {
+    let page: String
+
+    var body: some View {
+        if let url = HelpLibrary.url(for: page) {
+            HelpWebView(url: url)
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("The help page \(page) was not found in the app.")
+                        .font(.headline)
+                    Text(HelpLibrary.describeBundle())
+                        .font(.system(.caption, design: .monospaced))
+                        .textSelection(.enabled)
+                }
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+#if os(macOS)
+/// The Mac's help window. A sheet can't be resized, so help gets an ordinary window: one, which
+/// shows whichever page was asked for last and keeps the size and position the user gave it.
+@MainActor
+enum HelpWindow {
+    private static var window: NSWindow?
+
+    static func show(title: String, page: String) {
+        let window = self.window ?? makeWindow()
+        self.window = window
+        window.title = title
+        // The identity makes a new web view, so that the new page is loaded.
+        window.contentView = NSHostingView(rootView: HelpContent(page: page).id(page))
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private static func makeWindow() -> NSWindow {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 700),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                              backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false         // Only documents come back at the next launch.
+        window.tabbingMode = .disallowed    // Never a tab of a wing window.
+        window.contentMinSize = NSSize(width: 360, height: 300)
+        window.center()
+        window.setFrameAutosaveName("HelpWindow")
+        return window
+    }
+}
+#else
 struct HelpSheet: View {
     let title: String
     let page: String
@@ -64,25 +117,11 @@ struct HelpSheet: View {
             }
             .padding()
             Divider()
-            if let url = HelpLibrary.url(for: page) {
-                HelpWebView(url: url)
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("The help page \(page) was not found in the app.")
-                            .font(.headline)
-                        Text(HelpLibrary.describeBundle())
-                            .font(.system(.caption, design: .monospaced))
-                            .textSelection(.enabled)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
+            HelpContent(page: page)
         }
-        .frame(minWidth: 480, minHeight: 400)
     }
 }
+#endif
 
 /// Lets a help page load the images and style sheets next to it (or in sibling folders).
 private func readAccessRoot(for url: URL) -> URL {

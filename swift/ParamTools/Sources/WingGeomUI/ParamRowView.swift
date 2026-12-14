@@ -15,7 +15,9 @@ struct ParamRowView: View {
     @State private var lastValid = ""
     /// The text as last set from the parameter; anything else was typed.
     @State private var lastShown = ""
+    #if os(iOS)
     @State private var showHelp = false
+    #endif
     @FocusState private var focused: Bool
 
     private let format = GeneralNumberFormat()
@@ -46,16 +48,24 @@ struct ParamRowView: View {
                 manualToggle
                 Spacer()
                 if let page = param.helpPage {
-                    Button { showHelp = true } label: {
+                    Button {
+                        #if os(macOS)
+                        HelpWindow.show(title: param.summary ?? param.label, page: page)
+                        #else
+                        showHelp = true
+                        #endif
+                    } label: {
                         Image(systemName: "questionmark.circle")
                             .font(.system(size: 15))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Help")
                     .help("Displays information/help on this parameter.")
+                    #if os(iOS)
                     .sheet(isPresented: $showHelp) {
                         HelpSheet(title: param.summary ?? param.label, page: page)
                     }
+                    #endif
                 }
             }
         }

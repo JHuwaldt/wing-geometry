@@ -15,3 +15,6 @@ xcuserdata/
 .build/
 DerivedData/
 *.xcuserstate
+
+# Swift release build output
+swift/dist/

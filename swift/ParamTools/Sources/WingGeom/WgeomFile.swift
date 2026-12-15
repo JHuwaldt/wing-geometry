@@ -149,7 +149,7 @@ public struct WgeomFile: Equatable {
     /// `outputs`, each in the database's order and in the unit currently shown. Undefined
     /// parameters are left out (Java would have written them with no usable value).
     public static func capture(_ db: ParamDatabase, date: Date = Date(),
-                               appName: String = "Wing Geometry", appVersion: String = "1.7.2") -> WgeomFile {
+                               appName: String = "Wing Geometry", appVersion: String = "2.0.0") -> WgeomFile {
         let day = DateFormatter(); day.dateStyle = .medium; day.timeStyle = .none
         let time = DateFormatter(); time.dateStyle = .none; time.timeStyle = .medium
         var file = WgeomFile(comments: [

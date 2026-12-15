@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="WingGeometry" default="install" basedir=".">
-    <property name="dispName" value="Wing Geometry"/> <!-- Application display name-->
-    <property name="version" value="1.7.2c"/> <!-- MacOS version string -->
+    <property name="dispName" value="Wing Geometry (Java)"/> <!-- Application display name-->
+    <property name="version" value="2.0.0"/> <!-- MacOS version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->
@@ -96,7 +96,7 @@
             <!-- can add: iconFile="icons/Hello Document.icns" -->
             <documenttype name="Wing Geometry save file"
                           extensions="wgeom"
-                          bundle="true"
+                          bundle="false"
                           role="Editor"/>
             
         </jarbundler>
@@ -112,6 +112,11 @@
             <arg line="-R ${jre_src}/${jre_name} &quot;${basedir}/${dist}/${application.jre}&quot;"/>
         </exec>
         
+        <!-- Let the Swift version be the default application for .wgeom files -->
+        <exec executable="/usr/libexec/PlistBuddy">
+            <arg line="-c &quot;Add :CFBundleDocumentTypes:0:LSHandlerRank string Alternate&quot; &quot;${dist}/${dispName}.app/Contents/Info.plist&quot;"/>
+        </exec>
+
         <!-- Ad hoc sign the executable -->
         <exec executable="/usr/bin/codesign">
             <arg line="--force --deep -s - &quot;${dist}/${dispName}.app&quot;"/>

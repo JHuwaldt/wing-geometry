@@ -27,8 +27,8 @@ public struct AboutView: View {
     /// Identifier of the Mac About window scene (see AppTemplate/WingGeometryApp.swift).
     public static let windowID = "about"
 
-    private static let homepage = URL(string: "http://thehuwaldtfamily.org/java/Applications/WingGeom/WingGeometry.html")!
-    private static let gplPage = URL(string: "http://www.gnu.org/copyleft/gpl.html")!
+    private static let homepage = URL(string: "https://github.com/JHuwaldt/wing-geometry")!
+    private static let gplPage = URL(string: "https://www.gnu.org/licenses/gpl-3.0.html")!
     private static let email = URL(string: "mailto:jhuwaldt@mac.com")!
 
     public init() {}
@@ -52,7 +52,7 @@ public struct AboutView: View {
                     .font(.headline)
                     .multilineTextAlignment(.center)
                     .padding(.top, 6)
-                Link("http://thehuwaldtfamily.org/java", destination: Self.homepage)
+                Link("github.com/JHuwaldt/wing-geometry", destination: Self.homepage)
 
                 VStack(spacing: 2) {
                     Text("Author:").bold()
@@ -65,7 +65,7 @@ public struct AboutView: View {
                     Text("""
                     Wing Geometry is free software; you can redistribute it and/or modify it under \
                     the terms of the GNU General Public License as published by the Free Software \
-                    Foundation; either version 2 of the License, or (at your option) any later version.
+                    Foundation; either version 3 of the License, or (at your option) any later version.
                     """)
                     Text("""
                     This program is distributed in the hope that it will be useful, but WITHOUT ANY \
@@ -74,10 +74,9 @@ public struct AboutView: View {
                     """)
                     Text("""
                     You should have received a copy of the GNU General Public License along with this \
-                    program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, \
-                    Suite 330, Boston, MA 02111-1307 USA. Or visit the Free Software Foundation's web site:
+                    program. If not, see the Free Software Foundation's web site:
                     """)
-                    Link("http://www.gnu.org/copyleft/gpl.html", destination: Self.gplPage)
+                    Link("gnu.org/licenses/gpl-3.0.html", destination: Self.gplPage)
                 }
                 .font(.callout)
                 .multilineTextAlignment(.center)
@@ -85,7 +84,7 @@ public struct AboutView: View {
 
                 VStack(spacing: 2) {
                     Text("The source code for Wing Geometry is available at:")
-                    Link("http://thehuwaldtfamily.org/java", destination: Self.homepage)
+                    Link("github.com/JHuwaldt/wing-geometry", destination: Self.homepage)
                 }
                 .font(.callout)
                 .padding(.top, 6)

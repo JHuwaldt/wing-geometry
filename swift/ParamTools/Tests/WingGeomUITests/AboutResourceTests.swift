@@ -13,6 +13,6 @@ final class AboutResourceTests: XCTestCase {
 
     func testProgramInfoMatchesTheJavaApp() {
         XCTAssertEqual(WingGeomInfo.name, "Wing Geometry")
-        XCTAssertEqual(WingGeomInfo.version, "1.7.2")
+        XCTAssertEqual(WingGeomInfo.version, "2.0.0")
     }
 }

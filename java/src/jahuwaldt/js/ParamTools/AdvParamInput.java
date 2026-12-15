@@ -56,6 +56,11 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
      */
     protected JPanel _bottomPanel;
 
+    /**
+     * Size, in pixels, of the drawn help button icon (the same as the Swift version's).
+     */
+    private static final int HELP_ICON_SIZE = 15;
+
     //-----------------------------------------------------------------------------
     /**
      * Don't allow the user to access the default constructor.
@@ -154,15 +159,21 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
         //  Add a help button to the bottom panel (if help is available).
         if (param.isHelpAvail()) {
 
-            //  If help button images exist, create an ImageButton.
+            //  Use the help button image if there is one, otherwise a drawn question mark.
             URL helpIconURL = param.getHelpImageURL();
             JButton helpButton;
 
             if (helpIconURL != null) {
                 helpButton = new JButton(new ImageIcon(helpIconURL));
                 helpButton.setBorderPainted(false);
-            } else
-                helpButton = new JButton(RESOURCES.getString("helpBtnText"));
+            } else {
+                helpButton = new JButton(new HelpIcon(HELP_ICON_SIZE, 1));
+                helpButton.setPressedIcon(new HelpIcon(HELP_ICON_SIZE, 0.4f));
+                helpButton.setBorderPainted(false);
+                helpButton.setContentAreaFilled(false);
+                helpButton.setFocusPainted(false);
+                helpButton.getAccessibleContext().setAccessibleName(RESOURCES.getString("helpBtnText"));
+            }
 
             helpButton.setAlignmentX(JToggleButton.CENTER_ALIGNMENT);
             helpButton.setAlignmentY(JToggleButton.CENTER_ALIGNMENT);

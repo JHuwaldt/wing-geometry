@@ -114,8 +114,9 @@ final class WingParams {
      * @param pdb         The database to store the parameters in.
      * @param resBundle   Resources containing the parameter descriptions.
      * @param observer    Notified when any parameter changes. May be null.
-     * @param helpIconURL The image used for the help buttons. May be null.
-     * @param help        Supplies the help pages. May be null if helpIconURL is null.
+     * @param helpIconURL The image used for the help buttons. May be null for a drawn
+     *                    question mark.
+     * @param help        Supplies the help pages. May be null for no help buttons.
      * @throws Exception if a help page could not be found or the parameters not linked.
      */
     static void build(ParamDatabase pdb, ResourceBundle resBundle, Observer observer,
@@ -144,7 +145,7 @@ final class WingParams {
         //  Creating the object stores it in the database.
         AutoParam param = new AutoParam(inputs);
         param.setNumberFormat(_nf);
-        if (_helpIconURL != null)
+        if (_help != null)
             param.setHelp(_helpIconURL, _help.getHelp(helpFile));
         for (ParamMethod<?> method : methods)
             param.addMethod(method);

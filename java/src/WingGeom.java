@@ -845,15 +845,7 @@ public class WingGeom extends MDIApplication {
          * Initialize all the parameter objects used by this program.
          */
         private void initParams() throws Exception {
-            WingParams.build(_pdb, RESBUNDLE, this, getResource("helpIconImg"), this::getHelp);
-        }
-
-        /**
-         * Method that uses the Java class loader to return the URL to a
-         * resource with the specified resource bundle item name.
-         */
-        private URL getResource(String resName) {
-            return this.getClass().getResource(RESBUNDLE.getString(resName));
+            WingParams.build(_pdb, RESBUNDLE, this, null, this::getHelp);
         }
 
         /**

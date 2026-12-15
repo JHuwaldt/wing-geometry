@@ -1,5 +1,7 @@
 # Wing Geometry
 
+<p align="center"><img src="shared/art/Splash.png" alt="Wing Geometry" width="300"></p>
+
 Calculates the planform geometry of a trapezoidal wing from any consistent set of inputs.
 This repository holds two versions of the program:
 
@@ -14,6 +16,18 @@ Each version keeps its own `AboutBoxText.html`, because their library credits di
 
 History before the move to Git comes from the Subversion trunk (r2–r149); each of those
 commits ends with an `svn-revision:` line, and the `rel_*` tags mark the old releases.
+
+## Screenshots
+
+The Swift version on macOS. The Java version looks much the same.
+
+<p align="center"><img src="shared/art/Screen_Shots/Full_Wing.png" alt="Full Wing tab" width="600"></p>
+<p align="center"><img src="shared/art/Screen_Shots/Exposed_Wing.png" alt="Exposed Wing tab" width="600"></p>
+<p align="center"><img src="shared/art/Screen_Shots/Wing_Panel.png" alt="Wing Panel tab" width="600"></p>
+
+Each parameter has a help page with its equations and a diagram:
+
+<p align="center"><img src="shared/art/Screen_Shots/Example_Parameter_Help_Information.png" alt="Example parameter help window" width="400"></p>
 
 ## Tabs
 

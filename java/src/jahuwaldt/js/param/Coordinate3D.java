@@ -1,7 +1,7 @@
 /*
  *   Coordinate3D -- A three element vector of Parameter objects representing a 3D coordinate.
  *
- *   Copyright (C) 2008-2015, by Joseph A. Huwaldt.
+ *   Copyright (C) 2008-2026, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -31,7 +31,7 @@ import javolution.lang.ValueType;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: November 21, 2008
- * @version November 4, 2015
+ * @version December 15, 2026
  *
  * @param <Q> The Quantity (unit type, such as Length or Volume) of this parameter.
  */

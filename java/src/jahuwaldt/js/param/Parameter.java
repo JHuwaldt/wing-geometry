@@ -1,7 +1,7 @@
 /**
  * Parameter -- An amount represented by a number and a unit of measure.
  *
- * Copyright (C) 2008-2015 by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2008-2026 by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -58,7 +58,7 @@ import org.jscience.mathematics.structure.Field;
  * <p> Modified by: Joseph A. Huwaldt</p>
  *
  * @author Joseph A. Huwaldt Date: November 15, 2008
- * @version March 10, 2017
+ * @version December 15, 2026
  *
  * @param <Q> The Quantity (unit type, such as Length or Volume) of this parameter.
  *

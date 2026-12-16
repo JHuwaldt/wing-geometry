@@ -1,7 +1,7 @@
 /*
  *   ChordVerifier - Verifies that chord lengths input are reasonable.
  *
- *   Copyright (C) 1998-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 1998-2026, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -30,7 +30,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: October 1, 1998
- * @version March 26, 2016
+ * @version December 15, 2026
  */
 @SuppressWarnings("serial")
 public class ChordVerifier implements ParamVerifier {
@@ -52,7 +52,7 @@ public class ChordVerifier implements ParamVerifier {
 
         if (outValue.getValue() < 0) {
             outValue = Parameter.valueOf(1, value.getUnit());
-            JOptionPane.showMessageDialog(root, "Chord length's must be non-zero positive numbers!",
+            JOptionPane.showMessageDialog(root, "Chord length's must not be negative!",
                     "Out of Range",
                     JOptionPane.ERROR_MESSAGE);
         }

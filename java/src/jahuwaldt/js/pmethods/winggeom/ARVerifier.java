@@ -1,7 +1,7 @@
 /*
  *   ARVerifier - Verifies that Aspect Ratio inputs are reasonable.
  *
- *   Copyright (C) 1998-2023 by Joseph A. Huwaldt
+ *   Copyright (C) 1998-2026 by Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -30,7 +30,7 @@ import javax.swing.*;
  * <p> Modified by:	Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: October 1, 1998
- * @version March 26, 2016
+ * @version December 15, 2026
  */
 @SuppressWarnings("serial")
 public class ARVerifier implements ParamVerifier {
@@ -50,7 +50,7 @@ public class ARVerifier implements ParamVerifier {
     public Parameter check(Component root, Parameter value) {
         Parameter outValue = value;
 
-        if (outValue.getValue() < 0) {
+        if (outValue.getValue() <= 0) {
             outValue = Parameter.valueOf(1, value.getUnit());
             JOptionPane.showMessageDialog(root, "Aspect Ratio must be a non-zero positive number!",
                     "Out of Range",

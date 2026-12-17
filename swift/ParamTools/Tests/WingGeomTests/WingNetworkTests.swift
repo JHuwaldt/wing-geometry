@@ -193,7 +193,7 @@ final class WingNetworkTests: XCTestCase {
         XCTAssertEqual(try w["Sw"].enter(0), "Area must be a non-zero positive number!")
         XCTAssertEqual(try val(w["Sw"]), 1, accuracy: 1e-12)
 
-        XCTAssertEqual(try w["Crw"].enter(-3), "Chord length's can't be negative!")
+        XCTAssertEqual(try w["Crw"].enter(-3), "Chord length's must not be negative!")
         XCTAssertEqual(try val(w["Crw"]), 1, accuracy: 1e-12)
 
         XCTAssertNil(try w["Ct"].enter(0), "a zero tip chord is allowed (pointed tip)")

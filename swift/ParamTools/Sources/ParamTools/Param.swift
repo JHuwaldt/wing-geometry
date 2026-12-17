@@ -59,7 +59,9 @@ public final class Param: ObservableObject, Identifiable {
         precondition(units.allSatisfy { $0.isCompatible(with: unit) },
                      "Param(\(label)): available units must all measure the same quantity")
         self.label = label
-        self.unit = unit
+        // Java `useListedUnit`: the unit must be one the pop-up menu offers, so the menu and the
+        // displayed value agree. Otherwise use the first listed unit.
+        self.unit = units.contains(unit) ? unit : units[0]
         self.availableUnits = units
         self.methods = methods
         self.database = database
@@ -163,7 +165,7 @@ public final class Param: ObservableObject, Identifiable {
     /// The units pop-up changed. Converts the displayed value; physical value is unchanged,
     /// so dependents are not recalculated.
     public func changeUnit(to newUnit: Dimension) {
-        guard newUnit != unit, newUnit.isCompatible(with: unit) else { return }
+        guard newUnit != unit, availableUnits.contains(newUnit), newUnit.isCompatible(with: unit) else { return }
         if let v = value {
             value = Quantity(value: v, unit: unit).value(in: newUnit)
         }

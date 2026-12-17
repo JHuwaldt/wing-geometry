@@ -459,8 +459,7 @@ public enum WingMethods {
     }
 
     /// Aspect ratio must be > 0; otherwise it becomes 1.
-    /// (The Java tested `< 0`, which let 0 through despite its "non-zero positive" message;
-    /// this tests `<= 0`, which is what the message says.)
+    /// (Same as Java, which now tests `<= 0` too.)
     public static let ARVerifier: ParamVerifier = { q in
         guard q.value <= 0 else { return .valid }
         return .corrected(Quantity(value: 1, unit: q.unit),
@@ -475,12 +474,11 @@ public enum WingMethods {
     }
 
     /// Chord lengths must not be negative; otherwise they become 1.
-    /// NOTE: also `< 0` in Java, so 0 is accepted. That is useful for a tip chord (a pointed,
-    /// delta-style tip) even though the message says "non-zero positive".
+    /// Same as Java (`< 0`, so 0 is accepted, which is useful for a pointed, delta-style tip chord).
     public static let ChordVerifier: ParamVerifier = { q in
         guard q.value < 0 else { return .valid }
         return .corrected(Quantity(value: 1, unit: q.unit),
-                          message: "Chord length's can't be negative!")
+                          message: "Chord length's must not be negative!")
     }
 
     /// etaMAC must lie between 1/3 and 2/3 (the range any taper ratio can produce).

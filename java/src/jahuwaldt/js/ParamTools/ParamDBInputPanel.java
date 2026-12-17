@@ -66,6 +66,8 @@ public class ParamDBInputPanel extends JPanel {
 
         requireNonNull(pdb);
         requireNonNull(resBundle);
+        if (columns < 1)
+            throw new IllegalArgumentException("columns must be at least 1: " + columns);
         int xPos = 0, yPos = 0;
 
         //  Set up for grid layout.
@@ -92,11 +94,12 @@ public class ParamDBInputPanel extends JPanel {
             String label;
             if (pLabels != null) {
                 label = pLabels.get(i);
-                theParam = (AutoParam<?>)pdb.get(label);
+                theParam = autoParam(pdb.get(label), label);
 
             } else {
-                theParam = (AutoParam<?>)iterator.next();
-                label = theParam.getLabel();
+                Param<?> p = iterator.next();
+                label = p.getLabel();
+                theParam = autoParam(p, label);
             }
 
             if (theParam == null) {
@@ -118,6 +121,12 @@ public class ParamDBInputPanel extends JPanel {
             }
         }
 
+    }
+
+    private static AutoParam<?> autoParam(Param<?> p, String label) {
+        if (p != null && !(p instanceof AutoParam))
+            throw new IllegalArgumentException("Parameter \"" + label + "\" is not an AutoParam.");
+        return (AutoParam<?>)p;
     }
 
     /**

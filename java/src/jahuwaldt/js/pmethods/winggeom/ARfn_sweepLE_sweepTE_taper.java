@@ -66,7 +66,7 @@ public class ARfn_sweepLE_sweepTE_taper extends AbstractParamMethod<Dimensionles
     public Parameter<Dimensionless> calc(Parameter[] inputs) {
         double sweepLE = inputs[0].doubleValue(SI.RADIAN);
         double sweepTE = inputs[1].doubleValue(SI.RADIAN);
-        double taper = inputs[2].getValue();
+        double taper = inputs[2].doubleValue(Dimensionless.UNIT);
         double AR = 4 * (1 - taper) / (1 + taper) / (Math.tan(sweepLE) - Math.tan(sweepTE));
         return Parameter.valueOf(AR, Dimensionless.UNIT);
     }

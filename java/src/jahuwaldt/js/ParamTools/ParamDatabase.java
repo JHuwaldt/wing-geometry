@@ -38,8 +38,10 @@ import javolution.xml.stream.XMLStreamException;
  * <p>
  * This database or collection can be used to store parameter objects used by a program.
  * The database is keyed off the parameter label. Therefore, all parameter labels must be
- * unique or new ones will overwrite old ones of the same name. Also, once you've placed a
- * parameter in a ParamDatabase, you must not change it's label.
+ * unique or new ones will overwrite old ones of the same name. The key must equal the
+ * parameter's label. If you change the label of a parameter that is in a database with
+ * {@link Param#setLabel}, the database is updated to use the new label. Note that any
+ * AutoParam that refers to the parameter by its old label as an input will need to be updated.
  * </p>
  *
  * <p> Modified by: Joseph A. Huwaldt </p>
@@ -122,10 +124,21 @@ public class ParamDatabase implements Iterable<Param<?>>, Serializable, XMLSeria
      * @param label The specified label in the database. May not be null.
      * @param value The parameter to be added to the database. May not be null.
      * @return The old value of the label, or null if it did not exist in the database.
+     * @throws IllegalArgumentException if the label is not the same as the parameter's label.
      * @see ParamDatabase#get
      */
     public Param<?> put(String label, Param<?> value) {
-        return theDB.put(requireNonNull(label), requireNonNull(value));
+        requireNonNull(label);
+        requireNonNull(value);
+        if (!label.equals(value.getLabel()))
+            throw new IllegalArgumentException("The key \"" + label
+                    + "\" does not match the parameter's label \"" + value.getLabel() + "\".");
+
+        Param<?> old = theDB.put(label, value);
+        if (old != null && old != value)
+            old.removeOwner(this);
+        value.addOwner(this);
+        return old;
     }
 
     /**
@@ -135,7 +148,8 @@ public class ParamDatabase implements Iterable<Param<?>>, Serializable, XMLSeria
      *            be null.
      */
     public void putAll(ParamDatabase pdb) {
-        theDB.putAll(pdb.theDB);
+        for (Param<?> param : new ArrayList<>(pdb.theDB.values()))
+            put(param.getLabel(), param);
     }
 
     /**
@@ -146,14 +160,41 @@ public class ParamDatabase implements Iterable<Param<?>>, Serializable, XMLSeria
      * @return The value of label, or null if the label was not found.
      */
     public Param<?> remove(String label) {
-        return theDB.remove(requireNonNull(label));
+        Param<?> param = theDB.remove(requireNonNull(label));
+        if (param != null)
+            param.removeOwner(this);
+        return param;
     }
 
     /**
      * Clears the database so that it has no more elements in it.
      */
     public void clear() {
+        for (Param<?> param : theDB.values())
+            param.removeOwner(this);
         theDB.clear();
+    }
+
+    /**
+     * Called by {@link Param#setLabel} to make sure that a parameter in this database can be
+     * given a new label.
+     *
+     * @throws IllegalArgumentException if a different parameter already uses the new label.
+     */
+    void checkRelabel(Param<?> param, String newLabel) {
+        Param<?> other = theDB.get(newLabel);
+        if (other != null && other != param)
+            throw new IllegalArgumentException("The label \"" + newLabel + "\" is already in use.");
+    }
+
+    /**
+     * Called by {@link Param#setLabel} after a parameter in this database has been given a new
+     * label, so that the database is keyed by the new label.
+     */
+    void relabel(Param<?> param, String oldLabel, String newLabel) {
+        if (theDB.get(oldLabel) == param)
+            theDB.remove(oldLabel);
+        theDB.put(newLabel, param);
     }
 
     /**
@@ -239,7 +280,7 @@ public class ParamDatabase implements Iterable<Param<?>>, Serializable, XMLSeria
             Param<?> theParam = (Param<?>)in.readObject();
 
             // Add the new method to the method list.
-            theDB.put(theParam.getLabel(), theParam);
+            put(theParam.getLabel(), theParam);
         }
 
     }
@@ -253,6 +294,13 @@ public class ParamDatabase implements Iterable<Param<?>>, Serializable, XMLSeria
             while (xml.hasNext()) {
                 Param<?> param = xml.getNext();
                 obj.put(param.getLabel(), param);
+            }
+
+            //  Now that all the parameters have been read, connect the AutoParams to the
+            //  database and to their equivalent parameters.
+            for (Param<?> param : obj) {
+                if (param instanceof AutoParam)
+                    ((AutoParam<?>)param).finishXML(obj);
             }
         }
 

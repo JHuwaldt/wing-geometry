@@ -66,7 +66,7 @@ public class taperfn_swpLE_swpTE_AR extends AbstractParamMethod<Dimensionless> {
     public Parameter<Dimensionless> calc(Parameter[] inputs) {
         double sweepLE = inputs[0].doubleValue(SI.RADIAN);
         double sweepTE = inputs[1].doubleValue(SI.RADIAN);
-        double AR = inputs[2].getValue();
+        double AR = inputs[2].doubleValue(Dimensionless.UNIT);
         double temp = Math.tan(sweepLE) - Math.tan(sweepTE);
         double taper = (4 - AR * temp) / (4 + AR * temp);
         return Parameter.valueOf(taper, Dimensionless.UNIT);

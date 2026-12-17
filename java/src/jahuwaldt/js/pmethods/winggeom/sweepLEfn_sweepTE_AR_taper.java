@@ -21,6 +21,7 @@ package jahuwaldt.js.pmethods.winggeom;
 
 import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.js.param.Parameter;
+import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Angle;
 import javax.measure.unit.SI;
 
@@ -65,8 +66,8 @@ public class sweepLEfn_sweepTE_AR_taper extends AbstractParamMethod<Angle> {
     @Override
     public Parameter<Angle> calc(Parameter[] inputs) {
         double sweepTE = inputs[0].doubleValue(SI.RADIAN);
-        double AR = inputs[1].getValue();
-        double taper = inputs[2].getValue();
+        double AR = inputs[1].doubleValue(Dimensionless.UNIT);
+        double taper = inputs[2].doubleValue(Dimensionless.UNIT);
         double sweepLE = Math.atan(Math.tan(sweepTE) + 4 / AR * (1 - taper) / (1 + taper));
         return Parameter.valueOf(sweepLE, SI.RADIAN).to(inputs[0].getUnit());
     }

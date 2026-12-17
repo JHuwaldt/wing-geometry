@@ -122,6 +122,7 @@ public class SplashScreen extends JWindow {
 		
 		setVisible(true);
 		Thread splashThread = new Thread(waitRunner, "SplashThread");
+		splashThread.setDaemon(true);
 		splashThread.start();
 	}
 }

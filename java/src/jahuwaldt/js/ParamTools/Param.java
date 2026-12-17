@@ -19,10 +19,15 @@
  */
 package jahuwaldt.js.ParamTools;
 
+import javolution.xml.stream.XMLStreamException;
+import javolution.xml.XMLFormat;
+import java.text.DecimalFormat;
 import jahuwaldt.js.param.Parameter;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.List;
 import static java.util.Objects.requireNonNull;
 import java.util.ResourceBundle;
 import javax.measure.converter.ConversionException;
@@ -64,6 +69,12 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
      * String containing a label for this parameter.
      */
     private String _labelStr;
+
+    /**
+     * The databases that this parameter is in (so that they can be updated if the label
+     * changes).
+     */
+    private transient List<ParamDatabase> _owners = null;
 
     /**
      * Array of available units for this parameter.
@@ -200,12 +211,59 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
     }
 
     /**
-     * Method to change the label that is associated with this parameter.
+     * Method to change the label that is associated with this parameter. Any
+     * {@link ParamDatabase} that this parameter is in is updated to use the new label.
+     * Note that any AutoParam that refers to this parameter by its old label as an input
+     * will need to be updated.
      *
-     * @param label The label to be attached to this object.
+     * @param label The label to be attached to this object. May not be null.
+     * @throws IllegalArgumentException if a different parameter in one of the databases that
+     *         this parameter is in already uses the new label.
      */
     public void setLabel(String label) {
+        requireNonNull(label);
+        String oldLabel = _labelStr;
+        if (label.equals(oldLabel))
+            return;
+
+        if (_owners != null) {
+            for (ParamDatabase db : _owners)
+                db.checkRelabel(this, label);
+        }
+
         _labelStr = label;
+
+        if (_owners != null) {
+            for (ParamDatabase db : _owners)
+                db.relabel(this, oldLabel, label);
+        }
+    }
+
+    /**
+     * Called by a ParamDatabase when this parameter is added to it.
+     */
+    void addOwner(ParamDatabase db) {
+        if (_owners == null)
+            _owners = new ArrayList<>(2);
+        for (ParamDatabase owner : _owners) {
+            if (owner == db)
+                return;
+        }
+        _owners.add(db);
+    }
+
+    /**
+     * Called by a ParamDatabase when this parameter is removed from it.
+     */
+    void removeOwner(ParamDatabase db) {
+        if (_owners == null)
+            return;
+        for (int i = 0; i < _owners.size(); ++i) {
+            if (_owners.get(i) == db) {
+                _owners.remove(i);
+                break;
+            }
+        }
     }
 
     /**
@@ -229,7 +287,7 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
         if (!_theValue.getUnit().isCompatible(requireNonNull(newUnits)))
             throw new ConversionException(
                     MessageFormat.format(RESOURCES.getString("incompatibleUnits"),
-                            "new", "the old units"));
+                            newUnits, "the units of " + getLabel() + " (" + _theValue.getUnit() + ")"));
 
         double value = _theValue.getValue();
         _theValue = Parameter.valueOf(value, newUnits);
@@ -275,7 +333,7 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
 
         //  Test to see if all the input units are compatible with each other.
         Unit<Q> testUnit = _theValue.getUnit();
-        for (int i = 1; i < newUnitArr.length; ++i) {
+        for (int i = 0; i < newUnitArr.length; ++i) {
             if (!testUnit.isCompatible(newUnitArr[i])) {
                 String idStr = "Param(" + getLabel() + ").setAvailUnits newUnitArr[" + i + "]";
                 throw new ConversionException(
@@ -360,4 +418,106 @@ public class Param<Q extends Quantity> implements java.io.Serializable {
         return s;
     }
 
+    //-----------------------------------------------------------------------------
+    /**
+     * Holds the default XML representation for a Param. A Param is saved with its label,
+     * its value (a <code>Value</code> element), whether it is defined, the list of
+     * available units (<code>AvailUnit</code> elements), and the pattern of its number
+     * format (if it is a DecimalFormat).
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    protected static final XMLFormat<Param> XML = new XMLFormat<Param>(Param.class) {
+
+        @Override
+        public Param newInstance(Class<Param> cls, InputElement xml) throws XMLStreamException {
+            return new Param(readLabel(xml), readUnit(xml));
+        }
+
+        @Override
+        public void read(InputElement xml, Param obj) throws XMLStreamException {
+            readAttributes(xml, obj);
+            readChildren(xml, obj);
+        }
+
+        @Override
+        public void write(Param obj, OutputElement xml) throws XMLStreamException {
+            writeAttributes(xml, obj);
+            writeChildren(xml, obj);
+        }
+    };
+
+    /**
+     * Read the label of a parameter from XML.
+     */
+    static String readLabel(XMLFormat.InputElement xml) throws XMLStreamException {
+        String label = xml.getAttribute("label", (String)null);
+        if (label == null)
+            throw new XMLStreamException("A parameter is missing its label.");
+        return label;
+    }
+
+    /**
+     * Read the units of a parameter from XML.
+     */
+    @SuppressWarnings("rawtypes")
+    static Unit readUnit(XMLFormat.InputElement xml) throws XMLStreamException {
+        String unit = xml.getAttribute("unit", (String)null);
+        if (unit == null)
+            throw new XMLStreamException("A parameter is missing its units.");
+        return Unit.valueOf(unit);
+    }
+
+    /**
+     * Write the attributes of a Param to XML. All of the attributes of an element must be
+     * written before any of its child elements.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void writeAttributes(XMLFormat.OutputElement xml, Param obj) throws XMLStreamException {
+        xml.setAttribute("label", obj._labelStr);
+        xml.setAttribute("unit", obj._theValue.getUnit().toString());
+        xml.setAttribute("defined", obj._defined);
+        if (obj._numFormat instanceof DecimalFormat)
+            xml.setAttribute("numFormat", ((DecimalFormat)obj._numFormat).toPattern());
+    }
+
+    /**
+     * Write the child elements of a Param to XML.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void writeChildren(XMLFormat.OutputElement xml, Param obj) throws XMLStreamException {
+        xml.add(obj._theValue, "Value");
+        if (obj._availUnits != null) {
+            for (Unit<?> u : (Unit<?>[])obj._availUnits)
+                xml.add(u.toString(), "AvailUnit", String.class);
+        }
+    }
+
+    /**
+     * Read the attributes of a Param (other than the label and units) from XML. All of the
+     * attributes of an element must be read before any of its child elements.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void readAttributes(XMLFormat.InputElement xml, Param obj) throws XMLStreamException {
+        obj._defined = xml.getAttribute("defined", false);
+        String pattern = xml.getAttribute("numFormat", (String)null);
+        if (pattern != null)
+            obj._numFormat = new DecimalFormat(pattern);
+    }
+
+    /**
+     * Read the child elements of a Param from XML.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void readChildren(XMLFormat.InputElement xml, Param obj) throws XMLStreamException {
+        Parameter value = xml.get("Value");
+        if (value != null)
+            obj._theValue = value;
+
+        List<Unit> units = new ArrayList<>();
+        String u;
+        while ((u = xml.get("AvailUnit", String.class)) != null)
+            units.add(Unit.valueOf(u));
+        if (!units.isEmpty())
+            obj._availUnits = units.toArray(new Unit[units.size()]);
+    }
 }

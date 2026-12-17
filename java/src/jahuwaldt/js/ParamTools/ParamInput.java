@@ -117,6 +117,9 @@ public class ParamInput<Q extends Quantity> extends JPanel {
     public ParamInput(Param<Q> param) {
         _theParam = requireNonNull(param);
 
+        //  Make sure the parameter's units are one of the units in the unit menu.
+        useListedUnit(param);
+
         //  Create layout
         setLayout(new BorderLayout());
 
@@ -170,6 +173,24 @@ public class ParamInput<Q extends Quantity> extends JPanel {
             add(_unitLabel, BorderLayout.EAST);
         }
 
+        //  Record the (display rounded) value so that an unedited field is not treated as an edit.
+        setOldValue();
+    }
+
+    /**
+     * If the parameter has a list of units to choose from and its current unit is not in
+     * the list, convert the parameter to the first unit in the list so that the unit menu
+     * and the displayed value agree.
+     */
+    protected static <Q extends Quantity> void useListedUnit(Param<Q> param) {
+        Unit<Q>[] avail = param._availUnits;
+        if (avail == null || avail.length < 2)
+            return;
+        Unit<Q> cur = param.getUnit();
+        for (Unit<Q> u : avail)
+            if (u.equals(cur))
+                return;
+        param.changeUnits(avail[0]);
     }
 
     //-----------------------------------------------------------------------------
@@ -196,9 +217,11 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 
         else {
             //  If the value has changed, reset the parameter.
-            if (newValue != _oldValue)
+            if (newValue != _oldValue) {
                 //  Value changed by user, so reset it.
                 _theParam.setValue(newValue);
+                _oldValue = newValue;
+            }
         }
 
     }
@@ -357,7 +380,9 @@ public class ParamInput<Q extends Quantity> extends JPanel {
                     ParamInput.this.resetText();
 
                 } catch (ConversionException e) {
-                    /* Can't happen if availUnits are good! */
+                    //  Shouldn't happen if the available units are compatible; revert the menu.
+                    e.printStackTrace();
+                    ParamInput.this.resetText();
                 }
             }
 

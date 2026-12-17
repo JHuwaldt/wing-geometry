@@ -95,7 +95,7 @@ public abstract class Coordinate3D<Q extends Quantity> extends
         Vector3D<Q> thisV3D = this.toVector3D();
         for (int i = 0; i < 3; ++i) {
             double thisVal = thisV3D.getValue(i);
-            if (MathTools.isApproxZero(thisVal))
+            if (!MathTools.isApproxZero(thisVal))
                 return false;
         }
 

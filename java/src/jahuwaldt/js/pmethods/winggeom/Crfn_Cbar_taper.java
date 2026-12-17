@@ -21,6 +21,7 @@ package jahuwaldt.js.pmethods.winggeom;
 
 import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.js.param.Parameter;
+import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Length;
 import javax.measure.unit.SI;
 
@@ -62,7 +63,7 @@ public class Crfn_Cbar_taper extends AbstractParamMethod<Length> {
     @Override
     public Parameter<Length> calc(Parameter[] inputs) {
         double Cbar = inputs[0].doubleValue(SI.METER);
-        double taper = inputs[1].getValue();
+        double taper = inputs[1].doubleValue(Dimensionless.UNIT);
         double Cr = 3. * 0.5 * Cbar * (1 + taper) / (1 + taper + taper * taper);
         return Parameter.valueOf(Cr, SI.METER).to(inputs[0].getUnit());
     }

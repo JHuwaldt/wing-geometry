@@ -19,6 +19,8 @@
 **/
 package jahuwaldt.util;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
@@ -178,13 +180,11 @@ public class ExponentialFormat extends NumberFormat {
 	**/
 	public StringBuffer format( double number, StringBuffer toAppendTo, FieldPosition pos ) {
 		if ( Double.isNaN( number ) )
-			toAppendTo.append( symbols.getNaN() );
+			return toAppendTo.append( symbols.getNaN() );
 		
-		else {
-			if ( number < 0 ) {
-				toAppendTo.append( symbols.getMinusSign() );
-				number = -number;
-			}
+		if ( number < 0 ) {
+			toAppendTo.append( symbols.getMinusSign() );
+			number = -number;
 		}
 
 		// Now we just have to format a non-negative number
@@ -223,12 +223,37 @@ public class ExponentialFormat extends NumberFormat {
 			    //  Returns the largest int value that is smaller than log10(number).
 				int exponent = (int)Math.floor( Math.log10( number ) );
 
-				double normalized = number / Math.pow( 10, exponent );
+				//	Scale in two steps for subnormal numbers (10^exponent underflows).
+				double normalized;
+				if ( exponent < -300 )
+					normalized = (number * 1e300) / Math.pow( 10, exponent + 300 );
+				else
+					normalized = number / Math.pow( 10, exponent );
+				
+				//	Guard against round-off in the log10 estimate of the exponent.
+				if ( normalized >= 10 ) {
+					normalized /= 10;
+					++exponent;
+				} else if ( normalized < 1 ) {
+					normalized *= 10;
+					--exponent;
+				}
 				for ( int i = 1; i < minIntegerDigits; i++ ) {
 					normalized *= 10;
 					exponent--;
 				}
 				parser.setMinimumFractionDigits( minFractionDigits );
+				
+				//	Rounding to the number of fraction digits may carry into a new
+				//	integer digit (9.999 -> 10.00); if so, renormalize.
+				StringBuffer tmp = new StringBuffer();
+				parser.format( normalized, tmp, new FieldPosition(0) );
+				int sep = tmp.indexOf( String.valueOf(symbols.getDecimalSeparator()) );
+				int intDigits = (sep < 0) ? tmp.length() : sep;
+				if ( intDigits > minIntegerDigits ) {
+					normalized /= 10;
+					++exponent;
+				}
 				parser.format( normalized, toAppendTo, pos );
 				toAppendTo.append( 'E' );
 				if ( exponent >= 0 )
@@ -260,10 +285,9 @@ public class ExponentialFormat extends NumberFormat {
 	*                         On output: the offsets of the alignment field
 	**/
 	public StringBuffer format( long number, StringBuffer toAppendTo, FieldPosition pos ) {
-		if ( number < 0 ) {
+		BigDecimal bd = new BigDecimal( number ).abs();
+		if ( number < 0 )
 			toAppendTo.append( symbols.getMinusSign() );
-			number = -number;
-		}
 		int maxFractionDigits = this.getMaximumFractionDigits();
 		if ( maxFractionDigits <= 0 )
 			maxFractionDigits = 1;
@@ -291,9 +315,13 @@ public class ExponentialFormat extends NumberFormat {
 		} else {
 			// positive number
 			// find integer, fraction, and exponent      
-			int exponent = (int) Math.floor( Math.log10( number ) );
+			//	Round (not truncate) to the number of digits we will show.
+			int total = minIntegerDigits + maxFractionDigits;
+			if ( bd.precision() > total )
+				bd = bd.round( new MathContext( total, parser.getRoundingMode() ) );
+			String digits = bd.unscaledValue().toString();
+			int exponent = digits.length() - 1 - bd.scale();
 			exponent -= minIntegerDigits - 1;
-			String digits = Long.toString( number );
 			while ( digits.length() < minIntegerDigits + maxFractionDigits )
 				digits += symbols.getZeroDigit();
 			
@@ -403,7 +431,16 @@ public class ExponentialFormat extends NumberFormat {
         }
 
         //  Now use the standard decimal parser.
+		int origIndex = parsePosition.getIndex();
 		Number result = parser.parse( text, parsePosition );
+		
+		//	A failed parse (other than the lone symbols above) must not move the position.
+		boolean lone = loneMinus || loneDecimal || loneMinusDecimal || nanOffset > 0
+						|| (text.isEmpty() && numPlusDeleted > 0);
+		if (result == null && !lone) {
+			parsePosition.setIndex(origIndex);
+			return null;
+		}
 		
 		//	Increment parse position if we removed a trailing E, had a lone minus or lone decimal.
 		if (trailingE || loneMinus || loneDecimal)

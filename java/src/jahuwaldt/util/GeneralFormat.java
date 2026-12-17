@@ -102,7 +102,7 @@ public class GeneralFormat extends NumberFormat {
     @Override
     public StringBuffer format(double number, StringBuffer toAppendTo, FieldPosition pos) {
         double v = (long)number;
-        if (v == number)
+        if (v == number && Math.abs(number) < 9.0e18)
             toAppendTo.append(String.format(locale, "%d", (long)number));
         else
             toAppendTo.append(String.format(locale, "%g", number));

@@ -879,7 +879,7 @@ public final class Parameter<Q extends Quantity> implements
      * @return The angle represented by the inverse-sine of the specified value.
      */
     public static Parameter<Angle> asin(Parameter<Dimensionless> x) {
-        double a = MathLib.asin(x.getValue());
+        double a = MathLib.asin(x.doubleValue(Dimensionless.UNIT));
         return Parameter.valueOf(a, SI.RADIAN);
     }
 
@@ -891,7 +891,7 @@ public final class Parameter<Q extends Quantity> implements
      * @return The angle represented by the inverse-cosine of the specified value.
      */
     public static Parameter<Angle> acos(Parameter<Dimensionless> x) {
-        double a = MathLib.acos(x.getValue());
+        double a = MathLib.acos(x.doubleValue(Dimensionless.UNIT));
         return Parameter.valueOf(a, SI.RADIAN);
     }
 
@@ -903,7 +903,7 @@ public final class Parameter<Q extends Quantity> implements
      * @return The angle represented by the inverse-tangent of the specified value.
      */
     public static Parameter<Angle> atan(Parameter<Dimensionless> x) {
-        double a = MathLib.atan(x.getValue());
+        double a = MathLib.atan(x.doubleValue(Dimensionless.UNIT));
         return Parameter.valueOf(a, SI.RADIAN);
     }
 

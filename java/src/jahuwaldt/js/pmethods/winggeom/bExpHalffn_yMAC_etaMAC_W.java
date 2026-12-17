@@ -22,6 +22,7 @@ package jahuwaldt.js.pmethods.winggeom;
 import jahuwaldt.js.ParamTools.AbstractParamMethod;
 import jahuwaldt.js.ParamTools.ParamDatabase;
 import jahuwaldt.js.param.Parameter;
+import javax.measure.quantity.Dimensionless;
 import javax.measure.quantity.Length;
 import javax.measure.unit.SI;
 
@@ -45,7 +46,7 @@ public class bExpHalffn_yMAC_etaMAC_W extends AbstractParamMethod<Length> {
     @Override
     public Parameter<Length> calc(Parameter[] inputs) {
         double y = inputs[0].doubleValue(SI.METER);
-        double eta = inputs[1].getValue();
+        double eta = inputs[1].doubleValue(Dimensionless.UNIT);
         double W = inputs[2].doubleValue(SI.METER);
         return Parameter.valueOf((y - 0.5 * W) / eta, SI.METER).to(inputs[0].getUnit());
     }

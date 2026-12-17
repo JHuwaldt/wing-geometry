@@ -55,7 +55,7 @@ public class etaMACfn_taper extends AbstractParamMethod<Dimensionless> {
      */
     @Override
     public Parameter<Dimensionless> calc(Parameter[] inputs) {
-        double taper = inputs[0].getValue();
+        double taper = inputs[0].doubleValue(Dimensionless.UNIT);
         double etaMAC = (1 + 2 * taper) / (1 + taper) / 3.0;
         return Parameter.valueOf(etaMAC, Dimensionless.UNIT);
     }

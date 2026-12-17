@@ -19,6 +19,8 @@
  */
 package jahuwaldt.js.ParamTools;
 
+import javolution.xml.stream.XMLStreamException;
+import javolution.xml.XMLFormat;
 import javax.measure.quantity.Quantity;
 
 /**
@@ -97,4 +99,55 @@ public abstract class AbstractParamMethod<Q extends Quantity> implements ParamMe
         return _inputLabels;
     }
 
+    //-----------------------------------------------------------------------------
+    /**
+     * Holds the default XML representation for parameter methods. A method is saved as
+     * its class and the list of labels of its input parameters (<code>Input</code>
+     * elements). It is re-created using the public constructor of its class that takes
+     * one String (an input label) per input.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    protected static final XMLFormat<AbstractParamMethod> XML = new XMLFormat<AbstractParamMethod>(AbstractParamMethod.class) {
+
+        @Override
+        public AbstractParamMethod newInstance(Class<AbstractParamMethod> cls, InputElement xml) throws XMLStreamException {
+            java.util.List<String> labels = new java.util.ArrayList<>();
+            String label;
+            while ((label = xml.get("Input", String.class)) != null)
+                labels.add(label);
+
+            int n = labels.size();
+            for (java.lang.reflect.Constructor<?> c : cls.getConstructors()) {
+                Class<?>[] types = c.getParameterTypes();
+                if (types.length != n)
+                    continue;
+                boolean allStrings = true;
+                for (Class<?> t : types)
+                    allStrings &= (t == String.class);
+                if (!allStrings)
+                    continue;
+                try {
+                    return (AbstractParamMethod)c.newInstance((Object[])labels.toArray(new String[n]));
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    throw new XMLStreamException("Could not create parameter method " + cls.getName(), e);
+                }
+            }
+            throw new XMLStreamException("Parameter method " + cls.getName()
+                    + " has no public constructor taking " + n + " String input label(s).");
+        }
+
+        @Override
+        public void read(InputElement xml, AbstractParamMethod obj) throws XMLStreamException {
+            //  Nothing to do; everything was read when the method was created.
+        }
+
+        @Override
+        public void write(AbstractParamMethod obj, OutputElement xml) throws XMLStreamException {
+            String[] labels = obj.getAllLabels();
+            if (labels != null) {
+                for (String label : labels)
+                    xml.add(label, "Input", String.class);
+            }
+        }
+    };
 }

@@ -97,6 +97,7 @@ public class DecimalField extends JTextField {
             // only properly formatted data to get in the field.
             Toolkit.getDefaultToolkit().beep();
             System.err.println("getValue: could not parse: " + text);
+            retVal = Double.NaN;		//	Same as for an empty field: there is no valid value.
         }
 
         return retVal;

@@ -76,6 +76,9 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
     public AdvParamInput(AdvParam<Q> param) throws MalformedURLException {
         _theParam = requireNonNull(param);
 
+        //  Make sure the parameter's units are one of the units in the unit menu.
+        useListedUnit(param);
+
         //  Create the layout for this panel.
         this.setLayout(new BorderLayout());
 
@@ -181,6 +184,9 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
             _bottomPanel.add(helpButton);
 
         }
+
+        //  Record the (display rounded) value so that an unedited field is not treated as an edit.
+        setOldValue();
     }
 
     //-----------------------------------------------------------------------------
@@ -200,6 +206,7 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
             double dValue = newValue;
             if (dValue != _oldValue) {
                 _theParam.setValue(dValue);
+                _oldValue = dValue;
 
                 //  Verify that the parameter the user has input is valid.
                 ParamVerifier verifier = ((AdvParam<Q>)_theParam).getVerifier();

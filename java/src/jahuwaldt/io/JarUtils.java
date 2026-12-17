@@ -16,7 +16,8 @@ import java.io.*;
 import static java.util.Objects.nonNull;
 import static java.util.Objects.requireNonNull;
 import java.util.jar.JarEntry;
-import java.util.jar.JarInputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
  * This is a utility class of static methods for working with JAR archive files.
@@ -54,9 +55,11 @@ public class JarUtils {
         requireNonNull(input, "input == null");
         requireNonNull(outDir, "outDir == null");
 
-        try (JarInputStream jis = new JarInputStream(input)) {
-            JarEntry entry;
-            while (nonNull((entry = jis.getNextJarEntry()))) {
+        //  A ZipInputStream is used instead of a JarInputStream because the latter
+        //  swallows the manifest file rather than returning it as an entry.
+        try (ZipInputStream jis = new ZipInputStream(input)) {
+            ZipEntry entry;
+            while (nonNull((entry = jis.getNextEntry()))) {
                 extractJarEntry(jis, outDir, entry);
             }
         }
@@ -77,13 +80,14 @@ public class JarUtils {
         requireNonNull(outDir, "outDir == null");
         requireNonNull(reqEntry, "reqEntry == null");
 
-        try (JarInputStream jis = new JarInputStream(input)) {
+        try (ZipInputStream jis = new ZipInputStream(input)) {
             String reqEntryName = reqEntry.getName();
+            String reqDirName = reqEntryName.endsWith("/") ? reqEntryName : reqEntryName + "/";
 
-            JarEntry entry;
-            while (nonNull((entry = jis.getNextJarEntry()))) {
+            ZipEntry entry;
+            while (nonNull((entry = jis.getNextEntry()))) {
                 //  Look for the requested entry.
-                if (entry.equals(reqEntry) || entry.getName().startsWith(reqEntryName))
+                if (entry.getName().equals(reqEntryName) || entry.getName().startsWith(reqDirName))
                     extractJarEntry(jis, outDir, entry);
             }
         }
@@ -97,23 +101,23 @@ public class JarUtils {
      * @param entry  The JAR file entry to extract.
      * @throws java.io.IOException if there is any problem extracting the entry.
      */
-    private static void extractJarEntry(JarInputStream jis, File outDir, JarEntry entry) throws IOException {
+    private static void extractJarEntry(ZipInputStream jis, File outDir, ZipEntry entry) throws IOException {
 
         //  Sanitize the file name to remove any potentially illegal characters.
         String name = cleanFileName(entry.getName());
 
         if (entry.isDirectory()) {
             //  Create the directory.
-            File d = new File(outDir, name);
+            File d = ZipUtils.entryFile(outDir, name);
             if (!d.exists())
-                d.mkdir();
+                d.mkdirs();
 
         } else {
             //  Make sure that the directory for the file exists.
-            File file = new File(outDir, name);
+            File file = ZipUtils.entryFile(outDir, name);
             File dir = file.getParentFile();
             if (dir != null && !dir.exists())
-                dir.mkdir();
+                dir.mkdirs();
 
             //  Write out the file.
             try (FileOutputStream fos = new FileOutputStream(file)) {

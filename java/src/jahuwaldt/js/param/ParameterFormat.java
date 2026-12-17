@@ -17,6 +17,9 @@
 package jahuwaldt.js.param;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.text.ParseException;
 import javax.measure.unit.Unit;
 import javax.measure.unit.UnitFormat;
@@ -108,6 +111,22 @@ public abstract class ParameterFormat extends TextFormat<Parameter<?>> {
             int log10Error = (int) MathLib.floor(MathLib.log10(error));
             int digits = log10Value - log10Error - 1; // Exact digits.
 
+            //  If rounding to that many digits carries over into the next power of ten
+            //  (e.g.: 0.9999999999999998 rounds to 1), use the rounded value so that
+            //  the exponent that is used matches the rounded value.
+            if (digits > 0 && value != 0 && !Double.isNaN(value) && !Double.isInfinite(value)) {
+                double rounded = new BigDecimal(value).round(
+                        new MathContext(digits, RoundingMode.HALF_EVEN)).doubleValue();
+                int log10Rounded = (int) MathLib.floor(MathLib.log10(MathLib.abs(rounded)));
+                if (log10Rounded != log10Value) {
+                    value = rounded;
+                    error = MathLib.abs(value) * DOUBLE_RELATIVE_ERROR;
+                    log10Value = log10Rounded;
+                    log10Error = (int) MathLib.floor(MathLib.log10(error));
+                    digits = log10Value - log10Error - 1;
+                }
+            }
+
             boolean scientific = (MathLib.abs(value) >= 1E6) || (MathLib.abs(value) < 1E-6);
             boolean showZeros = false;
             TypeFormat.format(value, digits, scientific, showZeros, arg1);
@@ -144,6 +163,10 @@ public abstract class ParameterFormat extends TextFormat<Parameter<?>> {
             TypeFormat.format(amount, arg1);
         } else if (fraction == 2) {
             long amount = MathLib.round(arg0.doubleValue(arg0.getUnit()) * 100);
+            if (amount < 0) {
+                arg1.append('-');
+                amount = -amount;
+            }
             TypeFormat.format(amount / 100, arg1);
             arg1.append('.');
             arg1.append((char) ('0' + (amount % 100) / 10));

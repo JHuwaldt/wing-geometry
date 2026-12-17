@@ -243,6 +243,11 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
     private void handleInput() {
         double prevValue = 0, newValue = 0;
 
+        //  Remember the state before the input is applied (for undo).
+        AutoParam<Q> param = (AutoParam<Q>)_theParam;
+        double origValue = param.getValue();
+        boolean wasManual = param.isManuallyInput();
+
         try {
             // Round off the old value to the current display format.
             String text = _nf.format(_theParam.getValue());
@@ -266,7 +271,7 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
 
             try {
                 // Record the effect for undo/redo.
-                UndoableEdit edit = new AutoParamEdit(theAutoParam, newValue, true,
+                UndoableEdit edit = new AutoParamEdit(theAutoParam, origValue, wasManual, newValue, true,
                         RESOURCES.getString("changePrefix") + " "
                         + theAutoParam.getDescription());
 
@@ -305,11 +310,16 @@ public class AutoParamInput<Q extends Quantity> extends AdvParamInput<Q> impleme
         private final boolean _wasManuallyInput, _newManualInputFlag;
 
         public AutoParamEdit(AutoParam<Q> theParam, double newValue, boolean newManualInputFlag, String presentationName) {
+            this(theParam, theParam.getValue(), theParam.isManuallyInput(), newValue, newManualInputFlag, presentationName);
+        }
+
+        public AutoParamEdit(AutoParam<Q> theParam, double origValue, boolean wasManuallyInput,
+                double newValue, boolean newManualInputFlag, String presentationName) {
             _theParam = theParam;
-            _origValue = theParam.getValue();
+            _origValue = origValue;
             _newValue = newValue;
             _presName = presentationName;
-            _wasManuallyInput = theParam.isManuallyInput();
+            _wasManuallyInput = wasManuallyInput;
             _newManualInputFlag = newManualInputFlag;
         }
 

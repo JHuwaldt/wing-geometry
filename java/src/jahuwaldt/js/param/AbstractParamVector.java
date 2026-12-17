@@ -179,13 +179,16 @@ public abstract class AbstractParamVector<Q extends Quantity, T extends Abstract
      * @return <code>acos(this · that)/(norm(this)*norm(that))</code>
      */
     public Parameter<Angle> angle(AbstractParamVector that) {
-        double scalar = this.times(that).getValue();
+        //  Make sure that both vectors are stated in the same units.
+        AbstractParamVector thatInUnits = that.to(this.getUnit());
+        double scalar = this.times(thatInUnits).getValue();
         double abs1 = this.normValue();
-        double abs2 = that.to(this.getUnit()).normValue();
+        double abs2 = thatInUnits.normValue();
 
+        //  The angle is undefined if either vector has zero length, so return zero.
         double argument = 1.;
         double dum = abs1 * abs2;
-        if (dum > Parameter.SQRT_EPS)
+        if (dum > Double.MIN_NORMAL)
             argument = scalar / dum;
 
         if (argument > 1.)

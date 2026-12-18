@@ -1025,6 +1025,18 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
+     * Converts the text of a unit, as written by {@link Unit#toString}, back into a unit. The
+     * unit parser can't read a leading "1/" (it writes "1/ft" for an inverse length but fails to
+     * read it back), so "1/X" is read as the inverse of X.
+     */
+    private static Unit parseUnit(String text) {
+        String s = text.trim();
+        if (s.startsWith("1/") && s.length() > 2)
+            return Unit.valueOf(s.substring(2)).inverse();
+        return Unit.valueOf(s);
+    }
+
+    /**
      * Holds the default XML representation for the Parameter class. This representation
      * consists of a <code>value</code>, and an <code>unit</code>. The unit attribute
      * determines the Parameter type. For example:
@@ -1035,7 +1047,7 @@ public final class Parameter<Q extends Quantity> implements
 
         @Override
         public Parameter newInstance(Class<Parameter> cls, InputElement xml) throws XMLStreamException {
-            Unit unit = Unit.valueOf(xml.getAttribute("unit"));
+            Unit unit = parseUnit(xml.getAttribute("unit").toString());
             Parameter<?> m = Parameter.newInstance(unit);
             double value = xml.getAttribute("value", 0.0);
             m._value = value;

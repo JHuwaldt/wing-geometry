@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import ParamTools
+import ParamToolsUI
 import WingGeom
 
 /// The wing window: header, a tab of parameter fields in three columns for each type of wing,
@@ -71,6 +72,7 @@ public struct WingGeomView: View {
             PlanformView(document: document, view: tab)
                 .frame(height: 250)
         }
+        .environment(\.paramSymbols, WingSymbols.table)
         .toolbar {
             #if os(iOS)
             ToolbarItem {
@@ -89,7 +91,7 @@ public struct WingGeomView: View {
             }
         }
         #if os(iOS)
-        .sheet(isPresented: $showAbout) { AboutView() }
+        .sheet(isPresented: $showAbout) { AboutView(info: WingGeomInfo.about) }
         #endif
         .focusedSceneValue(\.wingExport, WingExportActions(export: { export($0) }))
         .fileExporter(isPresented: $isExporting, document: exportFile, contentType: exportType,

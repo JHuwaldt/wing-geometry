@@ -1,7 +1,7 @@
 import Foundation
 import Combine
 
-/// A single wing-geometry parameter. Merges Java's `Param` + `AdvParam` + `AutoParam`.
+/// A single parameter. Merges Java's `Param` + `AdvParam` + `AutoParam`.
 ///
 /// State model (same as the Java):
 ///  - a parameter is either *defined* (has a value) or *undefined* (`value == nil`);

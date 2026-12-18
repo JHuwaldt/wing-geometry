@@ -1,5 +1,6 @@
 import SwiftUI
 import WingGeomUI
+import ParamToolsUI
 
 @main
 struct WingGeometryApp: App {
@@ -19,7 +20,7 @@ struct WingGeometryApp: App {
 
         #if os(macOS)
         Window("About Wing Geometry", id: AboutView.windowID) {
-            AboutView()
+            AboutView(info: WingGeomInfo.about)
         }
         .windowResizability(.contentSize)
         #endif

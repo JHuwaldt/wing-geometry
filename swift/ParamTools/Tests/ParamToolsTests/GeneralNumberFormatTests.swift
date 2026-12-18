@@ -1,5 +1,5 @@
 import XCTest
-@testable import WingGeom
+@testable import ParamTools
 
 final class GeneralNumberFormatTests: XCTestCase {
 

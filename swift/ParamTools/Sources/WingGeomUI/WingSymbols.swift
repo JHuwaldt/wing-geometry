@@ -1,0 +1,45 @@
+import ParamToolsUI
+
+/// Text versions of the symbol images (bw.gif, ARw.gif, ...) the Java app shows beside each
+/// field: italic serif letters with a subscript. Edit this table to change the notation.
+enum WingSymbols {
+    static let table: ParamSymbolTable = [
+        "bw": ParamSymbol("b", "w"),
+        "ARw": ParamSymbol("AR", "w"),
+        "Sw": ParamSymbol("S", "w"),
+        "Crw": ParamSymbol("c", "Rw"),
+        "Ct": ParamSymbol("c", "T"),
+        "taperw": ParamSymbol("λ", "w"),
+        "SweepLE": ParamSymbol("Λ", "LE"),
+        "Sweep1/4c": ParamSymbol("Λ", "c\u{0304}/4"),
+        "SweepTE": ParamSymbol("Λ", "TE"),
+        "MACw": ParamSymbol("c\u{0304}", "w"),
+        "EtaMACw": ParamSymbol("η", "c\u{0304}w"),
+        "yMACw": ParamSymbol("y", "c\u{0304}w"),
+        "xMACw": ParamSymbol("x", "c\u{0304}w"),
+        "xMAC4w": ParamSymbol("x", "c\u{0304}/4w"),
+        "Wf": ParamSymbol("W", "f"),
+        "be/2": ParamSymbol("b", "e", suffix: "/2"),
+        "ARe": ParamSymbol("AR", "e"),
+        "Se": ParamSymbol("S", "e"),
+        "Cb": ParamSymbol("c", "b"),
+        "tapere": ParamSymbol("λ", "e"),
+        "MACe": ParamSymbol("c\u{0304}", "e"),
+        "EtaMACe": ParamSymbol("η", "c\u{0304}e"),
+        "yMACe": ParamSymbol("y", "c\u{0304}e"),
+        "xMACe": ParamSymbol("x", "c\u{0304}e"),
+        "xMAC4e": ParamSymbol("x", "c\u{0304}/4e"),
+        "xLEb": ParamSymbol("x", "LEb"),
+        "xTEb": ParamSymbol("x", "TEb"),
+        "bp": ParamSymbol("b", "p"),
+        "ARp": ParamSymbol("AR", "p"),
+        "Sp": ParamSymbol("S", "p"),
+        "Crp": ParamSymbol("c", "Rp"),
+        "taperp": ParamSymbol("λ", "p"),
+        "MACp": ParamSymbol("c\u{0304}", "p"),
+        "EtaMACp": ParamSymbol("η", "c\u{0304}p"),
+        "yMACp": ParamSymbol("y", "c\u{0304}p"),
+        "xMACp": ParamSymbol("x", "c\u{0304}p"),
+        "xMAC4p": ParamSymbol("x", "c\u{0304}/4p"),
+    ]
+}

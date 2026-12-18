@@ -67,7 +67,9 @@ The three tabs share one `ParamDatabase`. Labels end in `w` (full wing), `e` (ex
 
 ## Swift architecture
 
-Three targets: `ParamTools` (the solver, no wing knowledge), `WingGeom` (formulas, database, `.wgeom` format, drawing geometry) and `WingGeomUI` (SwiftUI views and the document).
+Four targets: `ParamTools` (the solver and number format, no wing knowledge), `ParamToolsUI` (generic SwiftUI: parameter rows, help, About, document undo), `WingGeom` (formulas, database, `.wgeom` format, drawing geometry) and `WingGeomUI` (the wing window and document; it gives `ParamToolsUI` its symbol table and `AppInfo`).
+
+**`Sources/ParamTools`, `Sources/ParamToolsUI` and their tests are shared with the Atmos76 repository** (`~/Programming/Atmos76/swift/ParamTools`) as identical copies. Keep them free of wing-specific names, and sync them with the `synch-swift-paramtools` skill when you change one.
 
 It is a line-by-line port: `WingDatabase.make()` mirrors `WingParams` (method order and equivalent pairs included) and `WingMethods.swift` holds all the formulas. A change to a parameter, formula or method order must be made in both versions.
 

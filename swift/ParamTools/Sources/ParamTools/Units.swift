@@ -8,8 +8,12 @@ public typealias Quantity = Measurement<Dimension>
 public extension Dimension {
     /// True if both units measure the same kind of thing (length vs. length, etc.).
     /// Foundation does NOT check this for you when converting, so always check first.
+    ///
+    /// Units are compared by the base unit of their class, not by the class itself: Foundation's
+    /// own units (`UnitLength.meters`) are instances of a private subclass, so a `UnitLength`
+    /// made with `init(symbol:converter:)` has a different class but measures the same thing.
     func isCompatible(with other: Dimension) -> Bool {
-        type(of: self) == type(of: other)
+        type(of: self).baseUnit() === type(of: other).baseUnit()
     }
 }
 

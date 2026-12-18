@@ -1,14 +1,19 @@
 import SwiftUI
 import ParamTools
-import WingGeom
 
 /// One parameter: symbol, text field, unit menu, "Manually Input" check box and Help button.
 /// (Java: `AutoParamInput`.)
-struct ParamRowView: View {
+public struct ParamRowView: View {
     @ObservedObject var param: Param
-    let document: WingDocument
+    let document: any ParamDocument
     /// Shows an alert (title, message).
     let report: (String, String) -> Void
+
+    public init(param: Param, document: any ParamDocument, report: @escaping (String, String) -> Void) {
+        self.param = param
+        self.document = document
+        self.report = report
+    }
 
     @Environment(\.undoManager) private var undoManager
     @State private var text = ""
@@ -22,10 +27,10 @@ struct ParamRowView: View {
 
     private let format = GeneralNumberFormat()
 
-    var body: some View {
+    public var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                ParamSymbols.label(for: param.label)
+                SymbolLabel(label: param.label)
                     .frame(minWidth: 40, alignment: .trailing)
                 Text("=")
                 TextField("", text: $text)

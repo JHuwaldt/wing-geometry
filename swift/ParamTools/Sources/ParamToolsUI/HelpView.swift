@@ -95,7 +95,7 @@ enum HelpWindow {
                               backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.isRestorable = false         // Only documents come back at the next launch.
-        window.tabbingMode = .disallowed    // Never a tab of a wing window.
+        window.tabbingMode = .disallowed    // Never a tab of a document window.
         window.contentMinSize = NSSize(width: 360, height: 300)
         window.center()
         window.setFrameAutosaveName("HelpWindow")

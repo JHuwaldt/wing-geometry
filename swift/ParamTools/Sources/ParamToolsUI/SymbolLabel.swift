@@ -1,16 +1,19 @@
 import SwiftUI
 
 /// How one parameter's symbol is written: italic serif letters with an optional subscript and an
-/// upright suffix, like \(b_w\) or \(b_e/2\). (Java: `SymbolIcon`.)
+/// upright suffix that may have its own subscript, like \(b_w\), \(b_e/2\) or \(P_c/P_o\).
+/// (Java: `SymbolIcon`.)
 public struct ParamSymbol: Equatable {
     public var symbol: String
     public var sub: String
     public var suffix: String
+    public var suffixSub: String
 
-    public init(_ symbol: String, _ sub: String = "", suffix: String = "") {
+    public init(_ symbol: String, _ sub: String = "", suffix: String = "", suffixSub: String = "") {
         self.symbol = symbol
         self.sub = sub
         self.suffix = suffix
+        self.suffixSub = suffixSub
     }
 }
 
@@ -45,6 +48,7 @@ public struct SymbolLabel: View {
             Text(entry.symbol).font(Self.baseFont)
                 + Text(entry.sub).font(Self.subFont).baselineOffset(-4)
                 + Text(entry.suffix).font(Self.suffixFont)
+                + Text(entry.suffixSub).font(Self.subFont).baselineOffset(-4)
         } else {
             Text(label).font(Self.baseFont)
         }

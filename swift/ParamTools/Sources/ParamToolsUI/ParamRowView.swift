@@ -2,16 +2,20 @@ import SwiftUI
 import ParamTools
 
 /// One parameter: symbol, text field, unit menu, "Manually Input" check box and Help button.
-/// (Java: `AutoParamInput`.)
+/// A read-only row, for a result the user never types, has just the symbol, value, unit and
+/// Help button. (Java: `AutoParamInput`.)
 public struct ParamRowView: View {
     @ObservedObject var param: Param
     let document: any ParamDocument
     /// Shows an alert (title, message).
     let report: (String, String) -> Void
+    let isReadOnly: Bool
 
-    public init(param: Param, document: any ParamDocument, report: @escaping (String, String) -> Void) {
+    public init(param: Param, document: any ParamDocument, isReadOnly: Bool = false,
+                report: @escaping (String, String) -> Void) {
         self.param = param
         self.document = document
+        self.isReadOnly = isReadOnly
         self.report = report
     }
 
@@ -33,6 +37,9 @@ public struct ParamRowView: View {
                 SymbolLabel(label: param.label)
                     .frame(minWidth: 40, alignment: .trailing)
                 Text("=")
+                if isReadOnly {
+                    valueText
+                } else {
                 TextField("", text: $text)
                     .textFieldStyle(.roundedBorder)
                     .multilineTextAlignment(.trailing)
@@ -47,10 +54,11 @@ public struct ParamRowView: View {
                     #if os(iOS)
                     .keyboardType(.numbersAndPunctuation)
                     #endif
+                }
                 unitView
             }
             HStack(spacing: 6) {
-                manualToggle
+                if !isReadOnly { manualToggle }
                 Spacer()
                 if let page = param.helpPage {
                     Button {
@@ -83,6 +91,17 @@ public struct ParamRowView: View {
     }
 
     // MARK: Pieces
+
+    /// A calculated value: it can be selected and copied, but not edited.
+    private var valueText: some View {
+        Text(param.value.map { format.string(from: $0) } ?? " ")
+            .textSelection(.enabled)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.secondary.opacity(0.35)))
+    }
 
     @ViewBuilder private var unitView: some View {
         if param.availableUnits.count > 1 {

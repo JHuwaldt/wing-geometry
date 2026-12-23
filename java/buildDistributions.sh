@@ -60,7 +60,6 @@ cp -r $MYJAVALIB/JARs/jscience-4.3 $DEST_DIR/Third_Party/.
 rm -rf $DEST_DIR/Third_Party/jscience-4.3/api &>/dev/null
 cp -r $MYJAVALIB/JARs/JSR-275_0.9.4_mod $DEST_DIR/Third_Party/.
 cp -r $MYJAVALIB/NativeJavaApplicationStub $DEST_DIR/Third_Party/.
-cp -r $MYJAVALIB/universal_jre-main $DEST_DIR/Third_Party/.
 cp -r $MYJAVALIB/JarBundler-master $DEST_DIR/Third_Party/.
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null

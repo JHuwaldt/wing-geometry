@@ -15,7 +15,7 @@
     <property name="application.jre" value="${dispName}.app/Contents/jre"/>
     <property name="jarbundler.jar" value="jarbundler/jarbundler-3.4.0-SNAPSHOT.jar"/>
     <property name="jre_name" value="universal-11.jre"/>
-    <property name="jre_src" location="../../Java/MyJavaLib/universal_jre-main"/>
+    <property name="jre_src" location="../../MyJavaLib/universal_jre-main"/>
     <tstamp>
         <format property="this_year" pattern="yyyy"/>
     </tstamp>
